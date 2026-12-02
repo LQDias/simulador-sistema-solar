@@ -14,50 +14,7 @@ import { configurarPreparacao } from './preparacao.js';
 import { configurarNavegacao } from './navegacao.js';
 import { configurarTestePartida } from './testes.js';
 
-configurarPreparacao({
-    formulario: formPreparacao,
-    inputQuantidade,
-    mensagemErro,
-    aoPreparar: (quantidade) => {
-        sorteio = new SorteioTurma(quantidade);
 
-        const frota = posicionarEmbarcacoes();
-        const filaDicas = frota.map((navio) => ({
-            navioId: navio.id,
-            regioes: obterRegioesCentrais(navio, obterRegiaoDaCelula)
-        }));
-
-        controladorPartida.iniciar(frota, filaDicas);
-
-        btnAbrirCoordenadas.disabled = false;
-        btnAbrirCoordenadas.textContent = 'Informar coordenadas';
-
-        mensagemErro.textContent = '';
-        inputQuantidade.removeAttribute('aria-invalid');
-
-        telaPreparacao.hidden = true;
-        telaPartida.hidden = false;
-
-        alunoSorteado.textContent = '—';
-        mensagemSorteio.textContent = 'Sorteie um aluno para começar.';
-
-        btnSortear.disabled = false;
-        btnSortear.hidden = false;
-        btnSortear.textContent = 'Sortear aluno';
-
-        btnConfirmar.disabled = true;
-        btnAusente.disabled = true;
-
-        atualizarInterfaceSorteio();
-        construirTabuleiro(
-            tabuleiroGeografico,
-            coordenadaSelecionada,
-            mapaPlanisferio,
-            formatarLatitude,
-            formatarLongitude
-        );
-    }
-});
 
 // Tela de fim de jogo
 const telaFim = document.getElementById('tela-fim');
@@ -168,6 +125,51 @@ const controladorPartida = criarControladorPartida({
     },
     formatarLatitude,
     formatarLongitude
+});
+
+configurarPreparacao({
+    formulario: formPreparacao,
+    inputQuantidade,
+    mensagemErro,
+    aoPreparar: (quantidade) => {
+        sorteio = new SorteioTurma(quantidade);
+
+        const frota = posicionarEmbarcacoes();
+        const filaDicas = frota.map((navio) => ({
+            navioId: navio.id,
+            regioes: obterRegioesCentrais(navio, obterRegiaoDaCelula)
+        }));
+
+        controladorPartida.iniciar(frota, filaDicas);
+
+        btnAbrirCoordenadas.disabled = false;
+        btnAbrirCoordenadas.textContent = 'Informar coordenadas';
+
+        mensagemErro.textContent = '';
+        inputQuantidade.removeAttribute('aria-invalid');
+
+        telaPreparacao.hidden = true;
+        telaPartida.hidden = false;
+
+        alunoSorteado.textContent = '—';
+        mensagemSorteio.textContent = 'Sorteie um aluno para começar.';
+
+        btnSortear.disabled = false;
+        btnSortear.hidden = false;
+        btnSortear.textContent = 'Sortear aluno';
+
+        btnConfirmar.disabled = true;
+        btnAusente.disabled = true;
+
+        atualizarInterfaceSorteio();
+        construirTabuleiro(
+            tabuleiroGeografico,
+            coordenadaSelecionada,
+            mapaPlanisferio,
+            formatarLatitude,
+            formatarLongitude
+        );
+    }
 });
 
 configurarFormularioCoordenadas({
