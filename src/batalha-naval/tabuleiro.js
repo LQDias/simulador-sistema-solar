@@ -1,4 +1,11 @@
 // Construção e revelação visual do tabuleiro geográfico.
+import {
+    LINHAS_TABULEIRO,
+    COLUNAS_TABULEIRO,
+    obterLatitudeCentro,
+    obterLongitudeCentro,
+    obterIndiceCelula
+} from './configuracao.js';
 
 export function construirTabuleiro(tabuleiroGeografico, coordenadaSelecionada, mapaPlanisferio, formatarLatitude, formatarLongitude) {
     tabuleiroGeografico.replaceChildren();
@@ -6,8 +13,8 @@ export function construirTabuleiro(tabuleiroGeografico, coordenadaSelecionada, m
     coordenadaSelecionada.textContent =
         'Informe as coordenadas para localizar uma célula.';
 
-    const quantidadeLinhas = 6;
-    const quantidadeColunas = 12;
+    const quantidadeLinhas = LINHAS_TABULEIRO;
+    const quantidadeColunas = COLUNAS_TABULEIRO;
 
     // Rótulos de longitude da borda superior.
     const cantoSuperior = document.createElement('div');
@@ -15,7 +22,7 @@ export function construirTabuleiro(tabuleiroGeografico, coordenadaSelecionada, m
     tabuleiroGeografico.appendChild(cantoSuperior);
 
     for (let coluna = 0; coluna < quantidadeColunas; coluna++) {
-        const longitudeCentro = -165 + coluna * 30;
+        const longitudeCentro = obterLongitudeCentro(coluna);
         const rotulo = document.createElement('div');
 
         rotulo.className = 'celula-cabecalho coordenada-borda-longitude';
@@ -30,7 +37,7 @@ export function construirTabuleiro(tabuleiroGeografico, coordenadaSelecionada, m
 
     // Criar as seis linhas do tabuleiro.
     for (let linha = 0; linha < quantidadeLinhas; linha++) {
-        const latitudeCentro = 75 - linha * 30;
+        const latitudeCentro = obterLatitudeCentro(linha);
         const latitudeFormatada = formatarLatitude(latitudeCentro);
 
         // Latitude na borda esquerda.
@@ -45,7 +52,7 @@ export function construirTabuleiro(tabuleiroGeografico, coordenadaSelecionada, m
 
         // Células da linha.
         for (let coluna = 0; coluna < quantidadeColunas; coluna++) {
-            const longitudeCentro = -165 + coluna * 30;
+            const longitudeCentro = obterLongitudeCentro(coluna);
 
             const celula = document.createElement('button');
 
@@ -91,7 +98,7 @@ export function construirTabuleiro(tabuleiroGeografico, coordenadaSelecionada, m
     tabuleiroGeografico.appendChild(cantoInferior);
 
     for (let coluna = 0; coluna < quantidadeColunas; coluna++) {
-        const longitudeCentro = -165 + coluna * 30;
+        const longitudeCentro = obterLongitudeCentro(coluna);
         const rotulo = document.createElement('div');
 
         rotulo.className = 'celula-cabecalho coordenada-borda-longitude';
@@ -116,7 +123,7 @@ export function revelarFrota(tabuleiroFinal, tabuleiroGeografico, frota) {
 
     frota.forEach((navio) => {
         navio.casas.forEach((casa) => {
-            const indice = casa.linha * 12 + casa.coluna;
+            const indice = obterIndiceCelula(casa.linha, casa.coluna);
             const celula = celulas[indice];
 
             if (celula) {
