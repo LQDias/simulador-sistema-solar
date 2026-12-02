@@ -127,33 +127,6 @@ formPreparacao.addEventListener('submit', (event) => {
         regioes: obterRegioesCentrais(navio, obterRegiaoDaCelula)
     }));
     
-    // Exibir a distribuição da frota no console (modo de teste)
-    console.group('🚢 Distribuição das embarcações');
-
-    frota.forEach((navio) => {
-        const casas = navio.casas.map((casa) => {
-            const latitude = 75 - casa.linha * 30;
-            const longitude = -165 + casa.coluna * 30;
-
-            return {
-                linha: casa.linha,
-                coluna: casa.coluna,
-                latitude: formatarLatitude(latitude),
-                longitude: formatarLongitude(longitude)
-            };
-        });
-
-        console.group(
-            `${navio.id} | ${navio.tamanho} células | ${navio.orientacao} | Região: ${navio.regiaoNome}`
-        );
-
-        console.table(casas);
-
-        console.groupEnd();
-    });
-
-    console.groupEnd();
-
     // Reiniciar os registros de tentativas e acertos.
     casasRespondidas.clear();
 
