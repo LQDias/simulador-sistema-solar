@@ -1,4 +1,11 @@
 // Conversões e localização de coordenadas no tabuleiro geográfico.
+import {
+    LINHAS_TABULEIRO,
+    COLUNAS_TABULEIRO,
+    GRAUS_POR_CELULA,
+    obterLatitudeCentro,
+    obterLongitudeCentro
+} from './configuracao.js';
 
 export function formatarLatitude(valor) {
     if (valor === 0) {
@@ -19,17 +26,17 @@ export function formatarLongitude(valor) {
 // Localiza a célula correspondente às coordenadas informadas.
 export function localizarCelula(latitude, longitude) {
     const indiceLinha = Math.min(
-        5,
-        Math.floor((90 - latitude) / 30)
+        LINHAS_TABULEIRO - 1,
+        Math.floor((90 - latitude) / GRAUS_POR_CELULA)
     );
 
     const indiceColuna = Math.min(
-        11,
-        Math.floor((longitude + 180) / 30)
+        COLUNAS_TABULEIRO - 1,
+        Math.floor((longitude + 180) / GRAUS_POR_CELULA)
     );
 
-    const latitudeCentro = 75 - indiceLinha * 30;
-    const longitudeCentro = -165 + indiceColuna * 30;
+    const latitudeCentro = obterLatitudeCentro(indiceLinha);
+    const longitudeCentro = obterLongitudeCentro(indiceColuna);
 
     const coordenadaExata =
         latitude === latitudeCentro &&
