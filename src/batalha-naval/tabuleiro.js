@@ -4,7 +4,8 @@ import {
     COLUNAS_TABULEIRO,
     obterLatitudeCentro,
     obterLongitudeCentro,
-    obterIndiceCelula
+    obterIndiceCelula,
+    GRAUS_POR_CELULA
 } from './configuracao.js';
 
 export function construirTabuleiro(tabuleiroGeografico, coordenadaSelecionada, mapaPlanisferio, formatarLatitude, formatarLongitude) {
@@ -35,7 +36,7 @@ export function construirTabuleiro(tabuleiroGeografico, coordenadaSelecionada, m
     cantoSuperiorDireito.className = 'celula-eixo';
     tabuleiroGeografico.appendChild(cantoSuperiorDireito);
 
-    // Criar as seis linhas do tabuleiro.
+    // Criar as linhas do tabuleiro.
     for (let linha = 0; linha < quantidadeLinhas; linha++) {
         const latitudeCentro = obterLatitudeCentro(linha);
         const latitudeFormatada = formatarLatitude(latitudeCentro);
@@ -61,9 +62,9 @@ export function construirTabuleiro(tabuleiroGeografico, coordenadaSelecionada, m
             celula.disabled = false;
             // Recortar a imagem para mostrar a região correspondente à célula.
             celula.style.backgroundImage = `url("${mapaPlanisferio}")`;
-            celula.style.backgroundSize = '1200% 600%';
+            celula.style.backgroundSize = `${COLUNAS_TABULEIRO * 100}% ${LINHAS_TABULEIRO * 100}%`;
             celula.style.backgroundPosition = `
-                ${(coluna / 11) * 100}% ${(linha / 5) * 100}%
+                ${(coluna / (COLUNAS_TABULEIRO - 1)) * 100}% ${(linha / (LINHAS_TABULEIRO - 1)) * 100}%
             `;
             celula.style.backgroundRepeat = 'no-repeat';
 
