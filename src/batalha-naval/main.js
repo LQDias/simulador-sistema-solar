@@ -442,7 +442,9 @@ btnVoltarConfig.addEventListener('click', () => {
     acertosPorNavio.clear();
     partidaFinalizada = false;
 
-    if (popupSorteio.open) {
+    const popupSorteio = document.getElementById('popup-sorteio');
+
+    if (popupSorteio?.open) {
         popupSorteio.close();
     }
 
