@@ -8,8 +8,14 @@ export class Cenario3D {
         this.criarFundoEspacial();
 
         this.renderer = new THREE.WebGLRenderer({
-            antialias: true
+            antialias: true,
+            powerPreference: 'high-performance'
         });
+
+        // Limita a resolução interna para evitar sobrecarga da GPU
+        this.renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio || 1, 1.5)
+        );
 
         this.renderer.setSize(
             this.container.clientWidth,

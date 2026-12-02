@@ -124,20 +124,40 @@ btnShortcuts.forEach(button => {
     });
 });
 
-function animate() {
+let ultimoTimestamp = null;
+ultimoDiaDesenhado = null;
+const velocidadeRotacao = 1.2; // radianos por segundo
+const velocidadeDias = 6;       // dias simulados por segundo
+
+function animate(timestamp) {
     requestAnimationFrame(animate);
 
+    // Calcula o intervalo entre quadros
+    if (ultimoTimestamp === null) {
+        ultimoTimestamp = timestamp;
+    }
+
+    const delta = Math.min(
+        (timestamp - ultimoTimestamp) / 1000,
+        0.05
+    );
+
+    ultimoTimestamp = timestamp;
+
     if (estaAnimando) {
-        diaAtual = (diaAtual + 0.1) % DIAS_NO_ANO;
+        diaAtual = (
+            diaAtual + velocidadeDias * delta
+        ) % DIAS_NO_ANO;
+
         sliderDia.value = diaAtual;
 
-        // A Terra 3D continua se movimentando a cada quadro
+        // Atualiza a posição orbital continuamente
         terra.atualizar(
-            Math.floor(diaAtual),
-            rotationSpeed
+            diaAtual,
+            velocidadeRotacao * delta
         );
 
-        // A interface 2D só é redesenhada quando o dia muda
+        // Atualiza o Canvas 2D somente quando o dia muda
         const diaInteiro = Math.floor(diaAtual);
 
         if (diaInteiro !== ultimoDiaDesenhado) {
@@ -147,7 +167,11 @@ function animate() {
             ultimoDiaDesenhado = diaInteiro;
         }
     } else {
-        terra.atualizar(diaAtual, rotationSpeed);
+        // Mantém a rotação mesmo com a simulação pausada
+        terra.atualizar(
+            diaAtual,
+            velocidadeRotacao * delta
+        );
     }
 
     cenario.render();
