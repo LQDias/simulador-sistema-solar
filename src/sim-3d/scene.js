@@ -66,7 +66,43 @@ export class Cenario3D {
 
     dispose() {
         window.removeEventListener('resize', this.handleResize);
+
+        const texturas = new Set();
+
+        this.scene.traverse(objeto => {
+            if (objeto.geometry) {
+                objeto.geometry.dispose();
+            }
+
+            const materiais = Array.isArray(objeto.material)
+                ? objeto.material
+                : [objeto.material];
+
+            materiais.forEach(material => {
+                if (!material) {
+                    return;
+                }
+
+                Object.values(material).forEach(valor => {
+                    if (valor?.isTexture) {
+                        texturas.add(valor);
+                    }
+                });
+
+                material.dispose();
+            });
+        });
+
+        if (this.scene.background?.isTexture) {
+            texturas.add(this.scene.background);
+        }
+
+        texturas.forEach(textura => textura.dispose());
+
         this.renderer.dispose();
-        this.container.removeChild(this.renderer.domElement);
+
+        if (this.renderer.domElement.parentElement === this.container) {
+            this.container.removeChild(this.renderer.domElement);
+        }
     }
 }
