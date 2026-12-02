@@ -135,6 +135,7 @@ formPreparacao.addEventListener('submit', (event) => {
     );
 
     partidaFinalizada = false;
+    indiceDicaAtual = 0;
     indiceDicaAtual = atualizarDica({
         filaDicas,
         indiceDicaAtual,
@@ -307,12 +308,12 @@ function processarTentativa(resultado) {
                 'Embarcação afundada!';
 
             indiceDicaAtual = atualizarDica({
-        filaDicas,
-        indiceDicaAtual,
-        frota,
-        navioFoiAfundado,
-        elementos: elementosDica
-    });
+                filaDicas,
+                indiceDicaAtual,
+                frota,
+                navioFoiAfundado,
+                elementos: elementosDica
+            });
         } else {
             mensagemResultado =
                 'Você atingiu uma embarcação!';
