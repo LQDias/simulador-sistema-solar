@@ -1,7 +1,5 @@
 import '../style.css';
 import './style.css';
-// import { DICAS } from './dicas.js';
-// import { REGIOES } from './regioes.js';
 import mapaPlanisferio from './assets/planisferio-natural-earth.svg';
 import { SorteioTurma } from './sorteio.js';
 import { posicionarEmbarcacoes } from './embarcacoes.js';
@@ -10,6 +8,7 @@ import { formatarLatitude, formatarLongitude, localizarCelula } from './coordena
 import { construirTabuleiro } from './tabuleiro.js';
 import { finalizarPartida } from './resultados.js';
 import { obterRegioesCentrais, atualizarDica } from './dicas-interface.js';
+import { configurarInterfaceSorteio } from './sorteio-interface.js';
 
 // Tela de fim de jogo
 const telaFim = document.getElementById('tela-fim');
@@ -40,13 +39,8 @@ const telaPreparacao = document.getElementById('tela-preparacao');
 const telaPartida = document.getElementById('tela-partida');
 
 // Elementos do sorteio
-const btnAbrirSorteio = document.getElementById('btn-abrir-sorteio');
-const btnFecharSorteio = document.getElementById('btn-fechar-sorteio');
-const popupSorteio = document.getElementById('popup-sorteio');
 const alunoSorteado = document.getElementById('aluno-sorteado');
 const mensagemSorteio = document.getElementById('mensagem-sorteio');
-const indicadorCiclo = document.getElementById('indicador-ciclo');
-
 const btnSortear = document.getElementById('btn-sortear');
 const btnConfirmar = document.getElementById('btn-confirmar');
 const btnAusente = document.getElementById('btn-ausente');
@@ -65,15 +59,6 @@ const inputLongitude = document.getElementById('valor-longitude');
 const hemisferioLongitude = document.getElementById('hemisferio-longitude');
 const mensagemCoordenadas = document.getElementById('mensagem-coordenadas');
 
-// Estatísticas
-const totalParticiparam = document.getElementById('total-participaram');
-const totalDisponiveis = document.getElementById('total-disponiveis');
-const totalAusentes = document.getElementById('total-ausentes');
-
-// Histórico
-const totalSorteios = document.getElementById('total-sorteios');
-const listaHistorico = document.getElementById('lista-historico');
-
 // Estado da partida
 let sorteio = null;
 let frota = [];
@@ -82,6 +67,26 @@ let acertosPorNavio = new Map();
 let partidaFinalizada = false;
 let indiceDicaAtual = 0;
 let filaDicas = [];
+
+const atualizarInterfaceSorteio = configurarInterfaceSorteio({
+    obterSorteio: () => sorteio,
+    elementos: {
+        abrir: document.getElementById('btn-abrir-sorteio'),
+        fechar: document.getElementById('btn-fechar-sorteio'),
+        popup: document.getElementById('popup-sorteio'),
+        alunoSorteado,
+        mensagem: mensagemSorteio,
+        sortear: btnSortear,
+        confirmar: btnConfirmar,
+        ausente: btnAusente,
+        indicadorCiclo: document.getElementById('indicador-ciclo'),
+        totalParticiparam: document.getElementById('total-participaram'),
+        totalDisponiveis: document.getElementById('total-disponiveis'),
+        totalAusentes: document.getElementById('total-ausentes'),
+        totalSorteios: document.getElementById('total-sorteios'),
+        listaHistorico: document.getElementById('lista-historico')
+    }
+});
 
 const elementosDica = {
     categoria: dicaCategoria,
@@ -157,7 +162,6 @@ formPreparacao.addEventListener('submit', (event) => {
     );
 
     partidaFinalizada = false;
-    indiceDicaAtual = 0;
     indiceDicaAtual = atualizarDica({
         filaDicas,
         indiceDicaAtual,
@@ -185,7 +189,7 @@ formPreparacao.addEventListener('submit', (event) => {
     btnConfirmar.disabled = true;
     btnAusente.disabled = true;
 
-    atualizarInterface();
+    atualizarInterfaceSorteio();
     construirTabuleiro(
         tabuleiroGeografico,
         coordenadaSelecionada,
@@ -201,161 +205,6 @@ inputQuantidade.addEventListener('input', () => {
     mensagemErro.textContent = '';
     inputQuantidade.removeAttribute('aria-invalid');
 });
-
-
-// Abrir gerenciamento da turma
-btnAbrirSorteio.addEventListener('click', () => {
-    if (!popupSorteio.open) {
-        popupSorteio.showModal();
-    }
-
-    if (sorteio.alunoAtual === null) {
-        realizarSorteio();
-    }
-});
-
-
-// Fechar gerenciamento da turma
-btnFecharSorteio.addEventListener('click', () => {
-    popupSorteio.close();
-});
-
-
-// Sortear aluno
-btnSortear.addEventListener('click', realizarSorteio);
-
-function realizarSorteio() {
-    if (!sorteio || sorteio.alunoAtual !== null) {
-        return;
-    }
-
-    const resultado = sorteio.sortearAluno();
-
-    alunoSorteado.textContent =
-        String(resultado.numero).padStart(2, '0');
-
-    if (resultado.cicloReiniciado) {
-        mensagemSorteio.textContent =
-            'Um novo ciclo começou. Os alunos ausentes voltaram a ficar disponíveis.';
-    } else {
-        mensagemSorteio.textContent =
-            'Aluno sorteado! Confirme a presença ou marque a ausência.';
-    }
-
-    btnSortear.hidden = true;
-    btnConfirmar.disabled = false;
-    btnAusente.disabled = false;
-
-    atualizarInterface();
-}
-
-
-// Confirmar presença
-btnConfirmar.addEventListener('click', () => {
-    if (!sorteio || sorteio.alunoAtual === null) {
-        return;
-    }
-
-    const numero = sorteio.confirmarPresenca();
-
-    alunoSorteado.textContent =
-        String(numero).padStart(2, '0');
-
-    mensagemSorteio.textContent =
-        `Aluno ${String(numero).padStart(2, '0')} confirmado. A missão pode começar!`;
-
-    btnConfirmar.disabled = true;
-    btnAusente.disabled = true;
-    btnSortear.hidden = false;
-    btnSortear.disabled = false;
-    btnSortear.textContent = 'Sortear próximo aluno';
-
-    atualizarInterface();
-});
-
-
-// Marcar ausência
-btnAusente.addEventListener('click', () => {
-    if (!sorteio || sorteio.alunoAtual === null) {
-        return;
-    }
-
-    const numero = sorteio.marcarAusente();
-
-    alunoSorteado.textContent = '—';
-
-    mensagemSorteio.textContent =
-        `Aluno ${String(numero).padStart(2, '0')} marcado como ausente. Sorteie o próximo.`;
-
-    btnConfirmar.disabled = true;
-    btnAusente.disabled = true;
-    btnSortear.hidden = false;
-    btnSortear.disabled = false;
-    btnSortear.textContent = 'Sortear próximo aluno';
-
-    atualizarInterface();
-});
-
-
-// Atualizar estatísticas e histórico
-function atualizarInterface() {
-    const resumo = sorteio.obterResumo();
-
-    indicadorCiclo.textContent = `Ciclo ${resumo.ciclo}`;
-
-    totalParticiparam.textContent = resumo.jaJogaram;
-    totalDisponiveis.textContent = resumo.disponiveis;
-    totalAusentes.textContent = resumo.ausentes;
-
-    totalSorteios.textContent =
-        `${sorteio.historico.length} ${
-            sorteio.historico.length === 1 ? 'registro' : 'registros'
-        }`;
-
-    renderizarHistorico();
-}
-
-
-// Construir o histórico
-function renderizarHistorico() {
-    listaHistorico.replaceChildren();
-
-    if (sorteio.historico.length === 0) {
-        const vazio = document.createElement('li');
-
-        vazio.className = 'historico-vazio';
-        vazio.textContent = 'Nenhum aluno sorteado ainda.';
-
-        listaHistorico.appendChild(vazio);
-        return;
-    }
-
-    sorteio.historico.slice(0, 12).forEach((registro) => {
-        const item = document.createElement('li');
-        item.className = 'historico-item';
-
-        const identificacao = document.createElement('span');
-
-        identificacao.textContent =
-            `Aluno ${String(registro.numero).padStart(2, '0')} · Ciclo ${registro.ciclo}`;
-
-        const status = document.createElement('span');
-
-        status.className =
-            `historico-status status-${registro.status}`;
-
-        const textosStatus = {
-            aguardando: 'Aguardando',
-            participou: 'Participou',
-            ausente: 'Ausente'
-        };
-
-        status.textContent = textosStatus[registro.status];
-
-        item.append(identificacao, status);
-        listaHistorico.appendChild(item);
-    });
-}
 
 
 // Abrir formulário de coordenadas
