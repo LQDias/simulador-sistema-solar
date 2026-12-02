@@ -9,6 +9,7 @@ import { obterRegiaoDaCelula } from './regioes.js';
 import { formatarLatitude, formatarLongitude, localizarCelula } from './coordenadas.js';
 import { construirTabuleiro } from './tabuleiro.js';
 import { finalizarPartida } from './resultados.js';
+import { obterRegioesCentrais, atualizarDica } from './dicas-interface.js';
 
 // Tela de fim de jogo
 const telaFim = document.getElementById('tela-fim');
@@ -82,6 +83,15 @@ let partidaFinalizada = false;
 let indiceDicaAtual = 0;
 let filaDicas = [];
 
+const elementosDica = {
+    categoria: dicaCategoria,
+    progresso: dicaProgresso,
+    titulo: dicaTitulo,
+    descricao: dicaDescricao,
+    orientacao: dicaOrientacao,
+    painel: document.getElementById('painel-dica')
+};
+
 // Iniciar uma nova partida
 formPreparacao.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -109,7 +119,7 @@ formPreparacao.addEventListener('submit', (event) => {
     frota = posicionarEmbarcacoes();
     filaDicas = frota.map((navio) => ({
         navioId: navio.id,
-        regioes: obterRegioesCentrais(navio)
+        regioes: obterRegioesCentrais(navio, obterRegiaoDaCelula)
     }));
     
     // Exibir a distribuição da frota no console (modo de teste)
@@ -148,7 +158,13 @@ formPreparacao.addEventListener('submit', (event) => {
 
     partidaFinalizada = false;
     indiceDicaAtual = 0;
-    atualizarDica();
+    indiceDicaAtual = atualizarDica({
+        filaDicas,
+        indiceDicaAtual,
+        frota,
+        navioFoiAfundado,
+        elementos: elementosDica
+    });
 
     btnAbrirCoordenadas.disabled = false;
     btnAbrirCoordenadas.textContent = 'Informar coordenadas';
@@ -403,122 +419,6 @@ function frotaFoiDestruida() {
 }
 
 
-// Descobrir as regiões geográficas das células centrais do navio.
-function obterRegioesCentrais(navio) {
-    const casasOrdenadas = [...navio.casas].sort((a, b) =>
-        navio.orientacao === 'horizontal'
-            ? a.coluna - b.coluna
-            : a.linha - b.linha
-    );
-
-    const meio = (casasOrdenadas.length - 1) / 2;
-
-    // Navios ímpares possuem uma célula central.
-    // Navios pares possuem duas células centrais.
-    const indicesCentrais = Number.isInteger(meio)
-        ? [meio]
-        : [Math.floor(meio), Math.ceil(meio)];
-
-    const regioesEncontradas = indicesCentrais.map((indice) => {
-        const casa = casasOrdenadas[indice];
-
-        return obterRegiaoDaCelula(casa.linha, casa.coluna);
-    });
-
-    // Evitar repetir a mesma região quando as duas células
-    // centrais estiverem dentro dela.
-    return [
-        ...new Map(
-            regioesEncontradas
-                .filter(Boolean)
-                .map((regiao) => [regiao.id, regiao])
-        ).values()
-    ];
-}
-
-// Atualizar a dica geográfica atual.
-function atualizarDica() {
-    let dicaAtual = filaDicas[indiceDicaAtual];
-
-    // A sequência só avança quando o navio da dica atual
-    // for completamente afundado.
-    while (dicaAtual) {
-        const navio = frota.find(
-            (embarcacao) => embarcacao.id === dicaAtual.navioId
-        );
-
-        if (!navio || !navioFoiAfundado(navio)) {
-            break;
-        }
-
-        indiceDicaAtual++;
-        dicaAtual = filaDicas[indiceDicaAtual];
-    }
-
-    const categoria = document.getElementById('dica-categoria');
-    const progresso = document.getElementById('dica-progresso');
-    const titulo = document.getElementById('dica-titulo');
-    const descricao = document.getElementById('dica-descricao');
-    const orientacao = document.getElementById('dica-orientacao');
-    const painel = document.getElementById('painel-dica');
-
-    if (!dicaAtual) {
-        categoria.textContent = 'CONCLUÍDO';
-        progresso.textContent =
-            `${filaDicas.length} de ${filaDicas.length}`;
-
-        titulo.textContent = 'Todas as embarcações encontradas!';
-        descricao.textContent =
-            'Todas as regiões geográficas foram exploradas.';
-        orientacao.textContent = 'Parabéns pela missão!';
-
-        painel.classList.add('dica-concluida');
-
-        return;
-    }
-
-    const regioes = dicaAtual.regioes;
-
-    if (regioes.length === 0) {
-        titulo.textContent = 'Região não identificada';
-        descricao.textContent =
-            'Não foi possível identificar a região central desta embarcação.';
-        orientacao.textContent =
-            'Informe esse problema para o responsável pela atividade.';
-
-        return;
-    }
-
-    const categorias = [
-        ...new Set(regioes.map((regiao) => regiao.categoria))
-    ];
-
-    categoria.textContent = categorias.join(' / ');
-
-    progresso.textContent =
-        `Dica ${indiceDicaAtual + 1} de ${filaDicas.length}`;
-
-    if (regioes.length === 1) {
-        const regiao = regioes[0];
-
-        titulo.textContent = regiao.nome;
-        descricao.textContent = regiao.descricao;
-        orientacao.textContent = regiao.orientacao;
-    } else {
-        const nomes = regioes.map((regiao) => regiao.nome);
-
-        titulo.textContent = `Entre ${nomes.join(' e ')}`;
-
-        descricao.textContent =
-            `As células centrais desta embarcação estão em regiões geográficas diferentes: ${nomes.join(' e ')}.`;
-
-        orientacao.textContent =
-            'Considere as duas regiões indicadas ao procurar a embarcação.';
-    }
-
-    painel.classList.remove('dica-concluida');
-}
-
 // Processar uma tentativa no tabuleiro
 function processarTentativa(resultado) {
     const chaveCelula =
@@ -584,7 +484,13 @@ function processarTentativa(resultado) {
             mensagemResultado =
                 'Embarcação afundada!';
 
-            atualizarDica();
+            indiceDicaAtual = atualizarDica({
+        filaDicas,
+        indiceDicaAtual,
+        frota,
+        navioFoiAfundado,
+        elementos: elementosDica
+    });
         } else {
             mensagemResultado =
                 'Você atingiu uma embarcação!';
