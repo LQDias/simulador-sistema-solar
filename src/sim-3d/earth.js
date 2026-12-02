@@ -8,18 +8,16 @@ export class Terra3D {
 
         const textureLoader = new THREE.TextureLoader();
 
-        // Texturas da superfície terrestre
+        // Textura da superfície terrestre
         const earthTexture = textureLoader.load(
             '/textures/earth_atmos_2048.jpg'
         );
-
         earthTexture.colorSpace = THREE.SRGBColorSpace;
 
         const normalTexture = textureLoader.load(
             '/textures/earth_normal_2048.jpg'
         );
 
-        // Geometria e material da Terra
         const geometry = new THREE.SphereGeometry(0.8, 64, 64);
 
         const material = new THREE.MeshStandardMaterial({
@@ -52,12 +50,76 @@ export class Terra3D {
             cloudsMaterial
         );
 
-        // Grupo que mantém a inclinação do eixo
+        // Atmosfera azul com efeito de brilho nas bordas
+        const atmosphereGeometry = new THREE.SphereGeometry(
+            0.84, 64, 64
+        );
+
+        const atmosphereMaterial = new THREE.ShaderMaterial({
+            vertexShader: `
+                varying vec3 vNormal;
+                varying vec3 vViewPosition;
+
+                void main() {
+                    vec4 mvPosition =
+                        modelViewMatrix * vec4(position, 1.0);
+
+                    vNormal = normalize(normalMatrix * normal);
+                    vViewPosition = -mvPosition.xyz;
+
+                    gl_Position =
+                        projectionMatrix * mvPosition;
+                }
+            `,
+
+            fragmentShader: `
+                varying vec3 vNormal;
+                varying vec3 vViewPosition;
+
+                void main() {
+                    float intensity = pow(
+                        max(
+                            0.0,
+                            0.75 - dot(
+                                normalize(vNormal),
+                                normalize(vViewPosition)
+                            )
+                        ),
+                        3.0
+                    );
+
+                    vec3 atmosphereColor = vec3(
+                        0.18,
+                        0.48,
+                        1.0
+                    );
+
+                    gl_FragColor = vec4(
+                        atmosphereColor,
+                        intensity * 0.65
+                    );
+                }
+            `,
+
+            blending: THREE.AdditiveBlending,
+            side: THREE.BackSide,
+            transparent: true,
+            depthWrite: false
+        });
+
+        this.atmosphere = new THREE.Mesh(
+            atmosphereGeometry,
+            atmosphereMaterial
+        );
+
+        // Agrupamento dos elementos da Terra
         this.group = new THREE.Group();
 
         this.group.add(this.mesh);
         this.group.add(this.clouds);
+        this.group.add(this.atmosphere);
 
+        // Inclinação axial de 23,5 graus
         const axialTilt = 23.5 * (Math.PI / 180);
         this.group.rotation.x = -axialTilt;
 
@@ -65,11 +127,13 @@ export class Terra3D {
     }
 
     atualizar(dia, rotationSpeed) {
-        // Rotação da superfície e das nuvens
+        // Rotação da superfície
         this.mesh.rotation.y += rotationSpeed;
+
+        // Rotação independente das nuvens
         this.clouds.rotation.y += rotationSpeed * 1.05;
 
-        // Translação orbital
+        // Movimento orbital
         const anguloOrbita =
             ((dia - EVENTOS.equinocioMarco) / DIAS_NO_ANO)
             * Math.PI * 2;

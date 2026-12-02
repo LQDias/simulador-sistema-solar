@@ -4,13 +4,27 @@ export class Cenario3D {
     constructor(container) {
         this.container = container;
         this.scene = new THREE.Scene();
-        this.scene.background = new THREE.Color(0x050505);
 
-        this.renderer = new THREE.WebGLRenderer({ antialias: true });
-        this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
+        this.criarFundoEspacial();
+
+        this.renderer = new THREE.WebGLRenderer({
+            antialias: true
+        });
+
+        this.renderer.setSize(
+            this.container.clientWidth,
+            this.container.clientHeight
+        );
+
         this.container.appendChild(this.renderer.domElement);
 
-        this.camera = new THREE.PerspectiveCamera(60, this.container.clientWidth / this.container.clientHeight, 0.1, 1000);
+        this.camera = new THREE.PerspectiveCamera(
+            60,
+            this.container.clientWidth / this.container.clientHeight,
+            0.1,
+            1000
+        );
+
         this.camera.position.set(0, 15, 25);
         this.camera.lookAt(0, 0, 0);
 
@@ -18,6 +32,114 @@ export class Cenario3D {
         this.criarElementosEstaticos();
 
         window.addEventListener('resize', () => this.resize());
+    }
+
+    criarFundoEspacial() {
+        // Fundo com nebulosas discretas
+        const canvas = document.createElement('canvas');
+        canvas.width = 2048;
+        canvas.height = 1024;
+
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#020611';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Regiões de nebulosidade
+        const nebulosas = [
+            {
+                x: 450, y: 350, raio: 380,
+                cor: 'rgba(25, 45, 110, 0.18)'
+            },
+            {
+                x: 1450, y: 650, raio: 450,
+                cor: 'rgba(65, 25, 105, 0.13)'
+            },
+            {
+                x: 1100, y: 200, raio: 300,
+                cor: 'rgba(15, 65, 100, 0.12)'
+            }
+        ];
+
+        nebulosas.forEach(n => {
+            const gradiente = ctx.createRadialGradient(
+                n.x, n.y, 0,
+                n.x, n.y, n.raio
+            );
+
+            gradiente.addColorStop(0, n.cor);
+            gradiente.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+            ctx.fillStyle = gradiente;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        });
+
+        const texturaFundo = new THREE.CanvasTexture(canvas);
+        texturaFundo.mapping = THREE.EquirectangularReflectionMapping;
+        texturaFundo.colorSpace = THREE.SRGBColorSpace;
+
+        this.scene.background = texturaFundo;
+
+        // Campo de estrelas ao redor do sistema
+        const quantidadeEstrelas = 1800;
+        const posicoes = [];
+        const cores = [];
+
+        const paleta = [
+            new THREE.Color(0xffffff),
+            new THREE.Color(0xb8d8ff),
+            new THREE.Color(0xffe5c2),
+            new THREE.Color(0x9dbaff)
+        ];
+
+        for (let i = 0; i < quantidadeEstrelas; i++) {
+            // Distribuição uniforme sobre uma esfera
+            const u = Math.random() * 2 - 1;
+            const angulo = Math.random() * Math.PI * 2;
+
+            const distancia = 90;
+            const horizontal = Math.sqrt(1 - u * u);
+
+            const x = distancia * horizontal * Math.cos(angulo);
+            const y = distancia * u;
+            const z = distancia * horizontal * Math.sin(angulo);
+
+            posicoes.push(x, y, z);
+
+            const cor = paleta[
+                Math.floor(Math.random() * paleta.length)
+            ];
+
+            cores.push(cor.r, cor.g, cor.b);
+        }
+
+        const geometriaEstrelas = new THREE.BufferGeometry();
+
+        geometriaEstrelas.setAttribute(
+            'position',
+            new THREE.Float32BufferAttribute(posicoes, 3)
+        );
+
+        geometriaEstrelas.setAttribute(
+            'color',
+            new THREE.Float32BufferAttribute(cores, 3)
+        );
+
+        const materialEstrelas = new THREE.PointsMaterial({
+            size: 1.3,
+            sizeAttenuation: false,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.85,
+            depthWrite: false
+        });
+
+        this.estrelas = new THREE.Points(
+            geometriaEstrelas,
+            materialEstrelas
+        );
+
+        this.scene.add(this.estrelas);
     }
 
     configurarIluminacao() {
@@ -31,12 +153,15 @@ export class Cenario3D {
         sunLight.position.set(0, 0, 0);
         this.scene.add(sunLight);
 
-        const ambientLight = new THREE.AmbientLight(0x333333);
+        const ambientLight = new THREE.AmbientLight(
+            0x333333
+        );
+
         this.scene.add(ambientLight);
     }
- 
+
     criarElementosEstaticos() {
-        // Criação procedural da textura solar
+        // Textura procedural do Sol
         const largura = 1024;
         const altura = 512;
 
@@ -72,7 +197,9 @@ export class Cenario3D {
         const texturaSolar = new THREE.CanvasTexture(canvas);
         texturaSolar.colorSpace = THREE.SRGBColorSpace;
 
-        const sunGeometry = new THREE.SphereGeometry(2, 64, 64);
+        const sunGeometry = new THREE.SphereGeometry(
+            2, 64, 64
+        );
 
         const sunMaterial = new THREE.MeshBasicMaterial({
             map: texturaSolar
@@ -80,10 +207,6 @@ export class Cenario3D {
 
         const sun = new THREE.Mesh(sunGeometry, sunMaterial);
         this.scene.add(sun);
-
-        // Iluminação emitida pelo Sol
-        const sunLight = new THREE.PointLight(0xffffff, 3, 100);
-        this.scene.add(sunLight);
 
         // Órbita terrestre
         const orbitRadius = 12;
@@ -108,8 +231,10 @@ export class Cenario3D {
     resize() {
         const width = this.container.clientWidth;
         const height = this.container.clientHeight;
+
         this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
+
         this.renderer.setSize(width, height);
     }
 
