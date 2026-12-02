@@ -277,7 +277,7 @@ formCoordenadas.addEventListener('submit', (event) => {
 
     const resultado = localizarCelula(latitude, longitude);
 
-    const sucesso = processarTentativa(resultado);
+    const sucesso = controladorPartida.processarTentativa(resultado);
 
     // Só fechar o formulário quando a tentativa for registrada.
     if (sucesso) {
@@ -373,7 +373,7 @@ window.testarBatalhaNaval = function () {
 
     // Registrar os erros
     erros.forEach((casa) => {
-        processarTentativa({
+        controladorPartida.processarTentativa({
             indiceLinha: casa.linha,
             indiceColuna: casa.coluna,
             latitudeCentro: 75 - casa.linha * 30,
