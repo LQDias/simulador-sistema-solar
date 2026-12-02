@@ -1,6 +1,6 @@
 import {
-    LINHAS_TABULEIRO_TABULEIRO,
-    COLUNAS_TABULEIRO_TABULEIRO
+    LINHAS_TABULEIRO,
+    COLUNAS_TABULEIRO
 } from './configuracao.js';
 
 export const FROTA = [
