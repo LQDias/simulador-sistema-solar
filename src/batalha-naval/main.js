@@ -10,6 +10,54 @@ import { obterRegioesCentrais } from './dicas-interface.js';
 import { criarControladorPartida } from './partida.js';
 import { configurarInterfaceSorteio } from './sorteio-interface.js';
 import { configurarFormularioCoordenadas } from './coordenadas-interface.js';
+import { configurarPreparacao } from './preparacao.js';
+import { configurarNavegacao } from './navegacao.js';
+import { configurarTestePartida } from './testes.js';
+
+configurarPreparacao({
+    formulario: formPreparacao,
+    inputQuantidade,
+    mensagemErro,
+    aoPreparar: (quantidade) => {
+        sorteio = new SorteioTurma(quantidade);
+
+        const frota = posicionarEmbarcacoes();
+        const filaDicas = frota.map((navio) => ({
+            navioId: navio.id,
+            regioes: obterRegioesCentrais(navio, obterRegiaoDaCelula)
+        }));
+
+        controladorPartida.iniciar(frota, filaDicas);
+
+        btnAbrirCoordenadas.disabled = false;
+        btnAbrirCoordenadas.textContent = 'Informar coordenadas';
+
+        mensagemErro.textContent = '';
+        inputQuantidade.removeAttribute('aria-invalid');
+
+        telaPreparacao.hidden = true;
+        telaPartida.hidden = false;
+
+        alunoSorteado.textContent = '—';
+        mensagemSorteio.textContent = 'Sorteie um aluno para começar.';
+
+        btnSortear.disabled = false;
+        btnSortear.hidden = false;
+        btnSortear.textContent = 'Sortear aluno';
+
+        btnConfirmar.disabled = true;
+        btnAusente.disabled = true;
+
+        atualizarInterfaceSorteio();
+        construirTabuleiro(
+            tabuleiroGeografico,
+            coordenadaSelecionada,
+            mapaPlanisferio,
+            formatarLatitude,
+            formatarLongitude
+        );
+    }
+});
 
 // Tela de fim de jogo
 const telaFim = document.getElementById('tela-fim');
@@ -141,186 +189,32 @@ configurarFormularioCoordenadas({
         controladorPartida.processarTentativa(resultado)
 });
 
-// Iniciar uma nova partida
-formPreparacao.addEventListener('submit', (event) => {
-    event.preventDefault();
-
-    const valor = inputQuantidade.value.trim();
-    const quantidade = Number(valor);
-
-    if (
-        valor === '' ||
-        !Number.isSafeInteger(quantidade) ||
-        quantidade < 1
-    ) {
-        mensagemErro.textContent =
-            'Informe uma quantidade inteira maior que zero.';
-
-        inputQuantidade.setAttribute('aria-invalid', 'true');
-        inputQuantidade.focus();
-
-        return;
-    }
-
-    sorteio = new SorteioTurma(quantidade);
-
-    // Gerar a frota e preparar o estado da nova partida.
-    const frota = posicionarEmbarcacoes();
-    const filaDicas = frota.map((navio) => ({
-        navioId: navio.id,
-        regioes: obterRegioesCentrais(navio, obterRegiaoDaCelula)
-    }));
-
-    controladorPartida.iniciar(frota, filaDicas);
-
-    btnAbrirCoordenadas.disabled = false;
-    btnAbrirCoordenadas.textContent = 'Informar coordenadas';
-
-    mensagemErro.textContent = '';
-    inputQuantidade.removeAttribute('aria-invalid');
-
-    telaPreparacao.hidden = true;
-    telaPartida.hidden = false;
-
-    alunoSorteado.textContent = '—';
-    mensagemSorteio.textContent = 'Sorteie um aluno para começar.';
-
-    btnSortear.disabled = false;
-    btnSortear.hidden = false;
-    btnSortear.textContent = 'Sortear aluno';
-
-    btnConfirmar.disabled = true;
-    btnAusente.disabled = true;
-
-    atualizarInterfaceSorteio();
-    construirTabuleiro(
-        tabuleiroGeografico,
-        coordenadaSelecionada,
-        mapaPlanisferio,
-        formatarLatitude,
-        formatarLongitude
-    );
+configurarNavegacao({
+    elementos: {
+        voltarConfig: btnVoltarConfig,
+        jogarNovamente: btnJogarNovamente,
+        fimConfig: btnFimConfig,
+        popupSorteio: document.getElementById('popup-sorteio'),
+        popupCoordenadas,
+        telaPartida,
+        telaFim,
+        telaPreparacao,
+        inputQuantidade,
+        formularioPreparacao: formPreparacao
+    },
+    limparSorteio: () => {
+        sorteio = null;
+    },
+    limparPartida: () => controladorPartida.limpar()
 });
 
-
-// Limpar mensagem de erro ao corrigir o campo
-inputQuantidade.addEventListener('input', () => {
-    mensagemErro.textContent = '';
-    inputQuantidade.removeAttribute('aria-invalid');
+configurarTestePartida({
+    obterFrota: () => estadoPartida.frota,
+    iniciarFormulario: () => {
+        inputQuantidade.value = 30;
+        formPreparacao.requestSubmit();
+    },
+    processarTentativa: (resultado) =>
+        controladorPartida.processarTentativa(resultado)
 });
 
-
-// Encerrar a partida
-btnVoltarConfig.addEventListener('click', () => {
-    const desejaEncerrar = window.confirm(
-        'Deseja encerrar esta partida? O histórico e o sorteio atual serão perdidos.'
-    );
-
-    if (!desejaEncerrar) {
-        return;
-    }
-
-    sorteio = null;
-    controladorPartida.limpar();
-
-    const popupSorteio = document.getElementById('popup-sorteio');
-
-    if (popupSorteio?.open) {
-        popupSorteio.close();
-    }
-
-    if (popupCoordenadas.open) {
-        popupCoordenadas.close();
-    }
-
-    telaPartida.hidden = true;
-    telaPreparacao.hidden = false;
-
-    inputQuantidade.focus();
-});
-
-
-// Jogar novamente com a mesma quantidade de alunos
-btnJogarNovamente.addEventListener('click', () => {
-    telaFim.hidden = true;
-    telaPreparacao.hidden = false;
-
-    // O formulário inicia uma nova partida e gera outra frota.
-    formPreparacao.requestSubmit();
-});
-
-
-// Voltar à configuração
-btnFimConfig.addEventListener('click', () => {
-    telaFim.hidden = true;
-    telaPreparacao.hidden = false;
-
-    sorteio = null;
-    controladorPartida.limpar();
-
-    inputQuantidade.focus();
-});
-
-// Função temporária para testar a partida completa pelo Console
-window.testarBatalhaNaval = function () {
-    // Iniciar uma nova partida com 30 alunos
-    inputQuantidade.value = 30;
-    formPreparacao.requestSubmit();
-
-    const casasNavios = new Set();
-
-    // Registrar todas as posições ocupadas pelos navios
-    estadoPartida.frota.forEach((navio) => {
-        navio.casas.forEach((casa) => {
-            casasNavios.add(`${casa.linha}-${casa.coluna}`);
-        });
-    });
-
-    // Criar uma lista de todas as casas vazias
-    const casasAgua = [];
-
-    for (let linha = 0; linha < 6; linha++) {
-        for (let coluna = 0; coluna < 12; coluna++) {
-            const chave = `${linha}-${coluna}`;
-
-            if (!casasNavios.has(chave)) {
-                casasAgua.push({ linha, coluna });
-            }
-        }
-    }
-
-    // Embaralhar as casas de água
-    casasAgua.sort(() => Math.random() - 0.5);
-
-    // Escolher 8 erros artificiais
-    const erros = casasAgua.slice(0, 8);
-
-    // Registrar os erros
-    erros.forEach((casa) => {
-        controladorPartida.processarTentativa({
-            indiceLinha: casa.linha,
-            indiceColuna: casa.coluna,
-            latitudeCentro: 75 - casa.linha * 30,
-            longitudeCentro: -165 + casa.coluna * 30,
-            coordenadaExata: true
-        });
-    });
-
-    // Registrar os acertos em todas as embarcações
-    estadoPartida.frota.forEach((navio) => {
-        navio.casas.forEach((casa) => {
-            controladorPartida.processarTentativa({
-                indiceLinha: casa.linha,
-                indiceColuna: casa.coluna,
-                latitudeCentro: 75 - casa.linha * 30,
-                longitudeCentro: -165 + casa.coluna * 30,
-                coordenadaExata: true
-            });
-        });
-    });
-
-    console.log('Teste concluído!');
-    console.log('Erros artificiais:', erros.length);
-    console.log('Acertos:', casasNavios.size);
-    console.log('Total de tentativas:', erros.length + casasNavios.size);
-};
