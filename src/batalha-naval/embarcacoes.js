@@ -1,5 +1,7 @@
-const LINHAS = 6;
-const COLUNAS = 12;
+import {
+    LINHAS_TABULEIRO_TABULEIRO,
+    COLUNAS_TABULEIRO_TABULEIRO
+} from './configuracao.js';
 
 export const FROTA = [
     { id: 'grande', tamanho: 4 },
@@ -26,8 +28,8 @@ function obterPosicoesPossiveis(tamanho) {
     const posicoes = [];
 
     for (const orientacao of ['horizontal', 'vertical']) {
-        for (let linha = 0; linha < LINHAS; linha++) {
-            for (let coluna = 0; coluna < COLUNAS; coluna++) {
+        for (let linha = 0; linha < LINHAS_TABULEIRO; linha++) {
+            for (let coluna = 0; coluna < COLUNAS_TABULEIRO; coluna++) {
                 const casas = [];
 
                 for (let i = 0; i < tamanho; i++) {
@@ -36,8 +38,8 @@ function obterPosicoesPossiveis(tamanho) {
                         : { linha: linha + i, coluna };
 
                     if (
-                        casa.linha >= LINHAS ||
-                        casa.coluna >= COLUNAS
+                        casa.linha >= LINHAS_TABULEIRO ||
+                        casa.coluna >= COLUNAS_TABULEIRO
                     ) {
                         break;
                     }
@@ -73,9 +75,9 @@ export function validarFrota(frota) {
         for (const casa of navio.casas) {
             if (
                 casa.linha < 0 ||
-                casa.linha >= LINHAS ||
+                casa.linha >= LINHAS_TABULEIRO ||
                 casa.coluna < 0 ||
-                casa.coluna >= COLUNAS
+                casa.coluna >= COLUNAS_TABULEIRO
             ) {
                 return false;
             }
