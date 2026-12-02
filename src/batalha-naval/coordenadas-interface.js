@@ -1,4 +1,5 @@
 // Eventos e validação do formulário de coordenadas geográficas.
+import { LATITUDE_MAXIMA, LONGITUDE_MAXIMA } from './configuracao.js';
 
 export function configurarFormularioCoordenadas({
     elementos,
@@ -75,9 +76,9 @@ export function configurarFormularioCoordenadas({
 
         if (
             latitudeAbsoluta < 0 ||
-            latitudeAbsoluta > 90 ||
+            latitudeAbsoluta > LATITUDE_MAXIMA ||
             longitudeAbsoluta < 0 ||
-            longitudeAbsoluta > 180
+            longitudeAbsoluta > LONGITUDE_MAXIMA
         ) {
             mensagem.textContent =
                 'Coordenada inválida. Verifique os valores informados.';
