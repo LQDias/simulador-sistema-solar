@@ -3,6 +3,8 @@ import {
     LINHAS_TABULEIRO,
     COLUNAS_TABULEIRO,
     GRAUS_POR_CELULA,
+    LATITUDE_MAXIMA,
+    LONGITUDE_MAXIMA,
     obterLatitudeCentro,
     obterLongitudeCentro
 } from './configuracao.js';
@@ -27,12 +29,12 @@ export function formatarLongitude(valor) {
 export function localizarCelula(latitude, longitude) {
     const indiceLinha = Math.min(
         LINHAS_TABULEIRO - 1,
-        Math.floor((90 - latitude) / GRAUS_POR_CELULA)
+        Math.floor((LATITUDE_MAXIMA - latitude) / GRAUS_POR_CELULA)
     );
 
     const indiceColuna = Math.min(
         COLUNAS_TABULEIRO - 1,
-        Math.floor((longitude + 180) / GRAUS_POR_CELULA)
+        Math.floor((longitude + LONGITUDE_MAXIMA) / GRAUS_POR_CELULA)
     );
 
     const latitudeCentro = obterLatitudeCentro(indiceLinha);
