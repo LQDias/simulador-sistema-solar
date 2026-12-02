@@ -21,13 +21,15 @@ let diaAtual = parseInt(sliderDia.value);
 let estaAnimando = false;
 let ultimoDiaDesenhado = null;
 
-function atualizarSimulacao(dia) {
-    terra.atualizar(dia, 0);
-
+function atualizarVisualizacaoDiaria(dia) {
     simulador2D.desenhar(dia);
     atualizarTextosInterface(dia);
-
     ultimoDiaDesenhado = Math.floor(dia);
+}
+
+function atualizarSimulacao(dia) {
+    terra.atualizar(dia, 0);
+    atualizarVisualizacaoDiaria(dia);
 }
 
 function atualizarTextosInterface(dia) {
@@ -158,10 +160,7 @@ function animate(timestamp) {
         const diaInteiro = Math.floor(diaAtual);
 
         if (diaInteiro !== ultimoDiaDesenhado) {
-            simulador2D.desenhar(diaInteiro);
-            atualizarTextosInterface(diaInteiro);
-
-            ultimoDiaDesenhado = diaInteiro;
+            atualizarVisualizacaoDiaria(diaInteiro);
         }
     } else {
         // Mantém a rotação mesmo com a simulação pausada
