@@ -178,4 +178,4 @@ function animate(timestamp) {
 }
 
 atualizarSimulacao(diaAtual);
-animate();
+requestAnimationFrame(animate);
