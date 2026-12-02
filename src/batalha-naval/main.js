@@ -6,6 +6,7 @@ import mapaPlanisferio from './assets/planisferio-natural-earth.svg';
 import { SorteioTurma } from './sorteio.js';
 import { posicionarEmbarcacoes } from './embarcacoes.js';
 import { obterRegiaoDaCelula } from './regioes.js';
+import { formatarLatitude, formatarLongitude, localizarCelula } from './coordenadas.js';
 
 // Tela de fim de jogo
 const telaFim = document.getElementById('tela-fim');
@@ -367,53 +368,6 @@ popupCoordenadas.addEventListener('click', (event) => {
         fecharFormularioCoordenadas();
     }
 });
-
-
-// Formatar coordenadas para exibição
-function formatarLatitude(valor) {
-    if (valor === 0) {
-        return '0°';
-    }
-
-    return `${Math.abs(valor)}°${valor > 0 ? 'N' : 'S'}`;
-}
-
-function formatarLongitude(valor) {
-    if (valor === 0) {
-        return '0°';
-    }
-
-    return `${Math.abs(valor)}°${valor > 0 ? 'L' : 'O'}`;
-}
-
-
-// Localizar a célula mais próxima das coordenadas informadas
-function localizarCelula(latitude, longitude) {
-    const indiceLinha = Math.min(
-        5,
-        Math.floor((90 - latitude) / 30)
-    );
-
-    const indiceColuna = Math.min(
-        11,
-        Math.floor((longitude + 180) / 30)
-    );
-
-    const latitudeCentro = 75 - indiceLinha * 30;
-    const longitudeCentro = -165 + indiceColuna * 30;
-
-    const coordenadaExata =
-        latitude === latitudeCentro &&
-        longitude === longitudeCentro;
-
-    return {
-        indiceLinha,
-        indiceColuna,
-        latitudeCentro,
-        longitudeCentro,
-        coordenadaExata
-    };
-}
 
 
 // Verificar se uma célula pertence a um navio
