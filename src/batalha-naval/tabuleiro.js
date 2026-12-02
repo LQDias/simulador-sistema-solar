@@ -4,8 +4,7 @@ import {
     COLUNAS_TABULEIRO,
     obterLatitudeCentro,
     obterLongitudeCentro,
-    obterIndiceCelula,
-    GRAUS_POR_CELULA
+    obterIndiceCelula
 } from './configuracao.js';
 
 export function construirTabuleiro(tabuleiroGeografico, coordenadaSelecionada, mapaPlanisferio, formatarLatitude, formatarLongitude) {
