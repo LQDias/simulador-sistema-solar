@@ -21,10 +21,15 @@ let diaAtual = parseInt(sliderDia.value);
 let estaAnimando = false;
 const rotationSpeed = 0.02;
 
+let ultimoDiaDesenhado = null;
+
 function atualizarSimulacao(dia) {
-    terra.atualizar(dia, rotationSpeed);
+    terra.atualizar(dia, 0);
+
     simulador2D.desenhar(dia);
     atualizarTextosInterface(dia);
+
+    ultimoDiaDesenhado = Math.floor(dia);
 }
 
 function atualizarTextosInterface(dia) {
@@ -125,7 +130,22 @@ function animate() {
     if (estaAnimando) {
         diaAtual = (diaAtual + 0.1) % DIAS_NO_ANO;
         sliderDia.value = diaAtual;
-        atualizarSimulacao(Math.floor(diaAtual));
+
+        // A Terra 3D continua se movimentando a cada quadro
+        terra.atualizar(
+            Math.floor(diaAtual),
+            rotationSpeed
+        );
+
+        // A interface 2D só é redesenhada quando o dia muda
+        const diaInteiro = Math.floor(diaAtual);
+
+        if (diaInteiro !== ultimoDiaDesenhado) {
+            simulador2D.desenhar(diaInteiro);
+            atualizarTextosInterface(diaInteiro);
+
+            ultimoDiaDesenhado = diaInteiro;
+        }
     } else {
         terra.atualizar(diaAtual, rotationSpeed);
     }

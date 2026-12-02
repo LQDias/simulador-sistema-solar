@@ -253,6 +253,7 @@ export class Simulador2D {
             raioTerra * 2,
             raioTerra * 2
         );
+        ctx.restore();
 
         // Contorno do globo
         ctx.beginPath();
