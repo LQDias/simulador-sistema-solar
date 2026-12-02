@@ -173,8 +173,6 @@ export function criarControladorPartida({
     return {
         iniciar,
         limpar,
-        processarTentativa,
-        navioFoiAfundado,
-        frotaFoiDestruida
+        processarTentativa
     };
 }
