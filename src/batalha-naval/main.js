@@ -14,8 +14,6 @@ import { configurarPreparacao } from './preparacao.js';
 import { configurarNavegacao } from './navegacao.js';
 import { configurarTestePartida } from './testes.js';
 
-
-
 // Tela de fim de jogo
 const telaFim = document.getElementById('tela-fim');
 const tabuleiroFinal = document.getElementById('tabuleiro-final');
