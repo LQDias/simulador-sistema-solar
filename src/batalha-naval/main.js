@@ -9,6 +9,7 @@ import { construirTabuleiro } from './tabuleiro.js';
 import { obterRegioesCentrais } from './dicas-interface.js';
 import { criarControladorPartida } from './partida.js';
 import { configurarInterfaceSorteio } from './sorteio-interface.js';
+import { configurarFormularioCoordenadas } from './coordenadas-interface.js';
 
 // Tela de fim de jogo
 const telaFim = document.getElementById('tela-fim');
@@ -121,6 +122,25 @@ const controladorPartida = criarControladorPartida({
     formatarLongitude
 });
 
+configurarFormularioCoordenadas({
+    elementos: {
+        abrir: btnAbrirCoordenadas,
+        popup: popupCoordenadas,
+        fechar: btnFecharCoordenadas,
+        cancelar: btnCancelarCoordenadas,
+        formulario: formCoordenadas,
+        latitude: inputLatitude,
+        hemisferioLatitude,
+        longitude: inputLongitude,
+        hemisferioLongitude,
+        mensagem: mensagemCoordenadas
+    },
+    partidaFinalizada: () => estadoPartida.partidaFinalizada,
+    localizarCelula,
+    processarTentativa: (resultado) =>
+        controladorPartida.processarTentativa(resultado)
+});
+
 // Iniciar uma nova partida
 formPreparacao.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -187,102 +207,6 @@ formPreparacao.addEventListener('submit', (event) => {
 inputQuantidade.addEventListener('input', () => {
     mensagemErro.textContent = '';
     inputQuantidade.removeAttribute('aria-invalid');
-});
-
-
-// Abrir formulário de coordenadas
-btnAbrirCoordenadas.addEventListener('click', () => {
-    if (estadoPartida.partidaFinalizada) {
-        return;
-    }
-
-    mensagemCoordenadas.textContent = '';
-    formCoordenadas.reset();
-
-    if (!popupCoordenadas.open) {
-        popupCoordenadas.showModal();
-    }
-
-    inputLatitude.focus();
-});
-
-
-// Fechar formulário
-btnFecharCoordenadas.addEventListener('click', fecharFormularioCoordenadas);
-btnCancelarCoordenadas.addEventListener('click', fecharFormularioCoordenadas);
-
-function fecharFormularioCoordenadas() {
-    if (popupCoordenadas.open) {
-        popupCoordenadas.close();
-    }
-}
-
-
-// Impedir fechamento acidental ao clicar dentro do diálogo
-popupCoordenadas.addEventListener('click', (event) => {
-    if (event.target === popupCoordenadas) {
-        fecharFormularioCoordenadas();
-    }
-});
-
-
-// Registrar uma resposta
-formCoordenadas.addEventListener('submit', (event) => {
-    event.preventDefault();
-
-    if (estadoPartida.partidaFinalizada) {
-        return;
-    }
-
-    const valorLatitude = inputLatitude.value.trim();
-    const valorLongitude = inputLongitude.value.trim();
-
-    const latitudeAbsoluta = Number(valorLatitude);
-    const longitudeAbsoluta = Number(valorLongitude);
-
-    // Verificar preenchimento e valores inteiros.
-    if (
-        valorLatitude === '' ||
-        valorLongitude === '' ||
-        !Number.isInteger(latitudeAbsoluta) ||
-        !Number.isInteger(longitudeAbsoluta)
-    ) {
-        mensagemCoordenadas.textContent =
-            'Informe valores numéricos inteiros para latitude e longitude.';
-        return;
-    }
-
-    // Verificar limites geográficos.
-    if (
-        latitudeAbsoluta < 0 ||
-        latitudeAbsoluta > 90 ||
-        longitudeAbsoluta < 0 ||
-        longitudeAbsoluta > 180
-    ) {
-        mensagemCoordenadas.textContent =
-            'Coordenada inválida. Verifique os valores informados.';
-        return;
-    }
-
-    // Converter para coordenadas com sinal.
-    const latitude =
-        hemisferioLatitude.value === 'N'
-            ? latitudeAbsoluta
-            : -latitudeAbsoluta;
-
-    const longitude =
-        hemisferioLongitude.value === 'L'
-            ? longitudeAbsoluta
-            : -longitudeAbsoluta;
-
-    const resultado = localizarCelula(latitude, longitude);
-
-    const sucesso = controladorPartida.processarTentativa(resultado);
-
-    // Só fechar o formulário quando a tentativa for registrada.
-    if (sucesso) {
-        fecharFormularioCoordenadas();
-    }
 });
 
 
