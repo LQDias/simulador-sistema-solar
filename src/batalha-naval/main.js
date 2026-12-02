@@ -6,8 +6,8 @@ import { posicionarEmbarcacoes } from './embarcacoes.js';
 import { obterRegiaoDaCelula } from './regioes.js';
 import { formatarLatitude, formatarLongitude, localizarCelula } from './coordenadas.js';
 import { construirTabuleiro } from './tabuleiro.js';
-import { finalizarPartida } from './resultados.js';
-import { obterRegioesCentrais, atualizarDica } from './dicas-interface.js';
+import { obterRegioesCentrais } from './dicas-interface.js';
+import { criarControladorPartida } from './partida.js';
 import { configurarInterfaceSorteio } from './sorteio-interface.js';
 
 // Tela de fim de jogo
@@ -59,14 +59,18 @@ const inputLongitude = document.getElementById('valor-longitude');
 const hemisferioLongitude = document.getElementById('hemisferio-longitude');
 const mensagemCoordenadas = document.getElementById('mensagem-coordenadas');
 
-// Estado da partida
+// Estado do sorteio da turma
 let sorteio = null;
-let frota = [];
-let casasRespondidas = new Map();
-let acertosPorNavio = new Map();
-let partidaFinalizada = false;
-let indiceDicaAtual = 0;
-let filaDicas = [];
+
+// Estado e regras da partida ficam encapsulados no controlador.
+const estadoPartida = {
+    frota: [],
+    casasRespondidas: new Map(),
+    acertosPorNavio: new Map(),
+    partidaFinalizada: false,
+    indiceDicaAtual: 0,
+    filaDicas: []
+};
 
 const atualizarInterfaceSorteio = configurarInterfaceSorteio({
     obterSorteio: () => sorteio,
@@ -97,6 +101,26 @@ const elementosDica = {
     painel: document.getElementById('painel-dica')
 };
 
+const controladorPartida = criarControladorPartida({
+    estado: estadoPartida,
+    elementos: {
+        tabuleiroGeografico,
+        coordenadaSelecionada,
+        mensagemCoordenadas,
+        btnAbrirCoordenadas,
+        resultadoNavios,
+        resultadoTentativas,
+        resultadoAcertos,
+        resultadoErros,
+        tabuleiroFinal,
+        telaPartida,
+        telaFim,
+        elementosDica
+    },
+    formatarLatitude,
+    formatarLongitude
+});
+
 // Iniciar uma nova partida
 formPreparacao.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -120,29 +144,14 @@ formPreparacao.addEventListener('submit', (event) => {
 
     sorteio = new SorteioTurma(quantidade);
 
-    // Gerar uma nova frota aleatória para a partida.
-    frota = posicionarEmbarcacoes();
-    filaDicas = frota.map((navio) => ({
+    // Gerar a frota e preparar o estado da nova partida.
+    const frota = posicionarEmbarcacoes();
+    const filaDicas = frota.map((navio) => ({
         navioId: navio.id,
         regioes: obterRegioesCentrais(navio, obterRegiaoDaCelula)
     }));
-    
-    // Reiniciar os registros de tentativas e acertos.
-    casasRespondidas.clear();
 
-    acertosPorNavio = new Map(
-        frota.map((navio) => [navio.id, new Set()])
-    );
-
-    partidaFinalizada = false;
-    indiceDicaAtual = 0;
-    indiceDicaAtual = atualizarDica({
-        filaDicas,
-        indiceDicaAtual,
-        frota,
-        navioFoiAfundado,
-        elementos: elementosDica
-    });
+    controladorPartida.iniciar(frota, filaDicas);
 
     btnAbrirCoordenadas.disabled = false;
     btnAbrirCoordenadas.textContent = 'Informar coordenadas';
@@ -183,7 +192,7 @@ inputQuantidade.addEventListener('input', () => {
 
 // Abrir formulário de coordenadas
 btnAbrirCoordenadas.addEventListener('click', () => {
-    if (partidaFinalizada) {
+    if (estadoPartida.partidaFinalizada) {
         return;
     }
 
@@ -217,160 +226,11 @@ popupCoordenadas.addEventListener('click', (event) => {
 });
 
 
-// Verificar se uma célula pertence a um navio
-function encontrarNavio(linha, coluna) {
-    return frota.find((navio) =>
-        navio.casas.some((casa) =>
-            casa.linha === linha &&
-            casa.coluna === coluna
-        )
-    );
-}
-
-
-// Verificar se um navio foi completamente atingido
-function navioFoiAfundado(navio) {
-    const acertos = acertosPorNavio.get(navio.id);
-
-    return acertos.size === navio.tamanho;
-}
-
-
-// Verificar se toda a frota foi encontrada
-function frotaFoiDestruida() {
-    return frota.every((navio) => navioFoiAfundado(navio));
-}
-
-
-// Processar uma tentativa no tabuleiro
-function processarTentativa(resultado) {
-    const chaveCelula =
-        `${resultado.indiceLinha}-${resultado.indiceColuna}`;
-
-    // Não permitir repetir uma tentativa.
-    if (casasRespondidas.has(chaveCelula)) {
-        mensagemCoordenadas.textContent =
-            'Essa célula já foi explorada. Informe outra coordenada.';
-        return false;
-    }
-
-    const celulas =
-        tabuleiroGeografico.querySelectorAll('.celula-tabuleiro');
-
-    const indiceCelula =
-        resultado.indiceLinha * 12 + resultado.indiceColuna;
-
-    const celula = celulas[indiceCelula];
-
-    if (!celula) {
-        mensagemCoordenadas.textContent =
-            'Não foi possível localizar essa posição.';
-        return false;
-    }
-
-    const navio = encontrarNavio(
-        resultado.indiceLinha,
-        resultado.indiceColuna
-    );
-
-    const centroLatitude =
-        formatarLatitude(resultado.latitudeCentro);
-
-    const centroLongitude =
-        formatarLongitude(resultado.longitudeCentro);
-
-    const centroFormatado =
-        `${centroLatitude}, ${centroLongitude}`;
-
-    const informacaoAproximada = resultado.coordenadaExata
-        ? ''
-        : `Coordenada aproximada para o centro da célula (${centroFormatado}). `;
-
-    let mensagemResultado;
-
-    if (navio) {
-        // Registrar acerto na embarcação.
-        const acertos = acertosPorNavio.get(navio.id);
-
-        acertos.add(chaveCelula);
-
-        celula.classList.add('respondida-correta');
-
-        celula.setAttribute(
-            'aria-label',
-            `${centroFormatado}. Embarcação atingida.`
-        );
-
-        casasRespondidas.set(chaveCelula, 'acerto');
-
-        if (navioFoiAfundado(navio)) {
-            mensagemResultado =
-                'Embarcação afundada!';
-
-            indiceDicaAtual = atualizarDica({
-                filaDicas,
-                indiceDicaAtual,
-                frota,
-                navioFoiAfundado,
-                elementos: elementosDica
-            });
-        } else {
-            mensagemResultado =
-                'Você atingiu uma embarcação!';
-        }
-
-    } else {
-        // Registrar tentativa na água.
-        celula.classList.add('respondida-incorreta');
-
-        celula.setAttribute(
-            'aria-label',
-            `${centroFormatado}. Água.`
-        );
-
-        casasRespondidas.set(chaveCelula, 'agua');
-
-        mensagemResultado = 'Água! Nenhuma embarcação nessa posição.';
-    }
-
-    celula.disabled = true;
-
-    // Verificar se toda a frota foi encontrada.
-    if (frotaFoiDestruida()) {
-        partidaFinalizada = true;
-
-        finalizarPartida({
-            frota,
-            casasRespondidas,
-            resultadoNavios,
-            resultadoTentativas,
-            resultadoAcertos,
-            resultadoErros,
-            tabuleiroFinal,
-            tabuleiroGeografico,
-            telaPartida,
-            telaFim
-        });
-
-        mensagemResultado =
-            'Toda a frota foi encontrada! Parabéns, missão concluída!';
-
-        btnAbrirCoordenadas.disabled = true;
-        btnAbrirCoordenadas.textContent = 'Partida concluída';
-    }
-
-    coordenadaSelecionada.textContent =
-        informacaoAproximada + mensagemResultado;
-
-    return true;
-}
-
-
 // Registrar uma resposta
 formCoordenadas.addEventListener('submit', (event) => {
     event.preventDefault();
 
-    if (partidaFinalizada) {
+    if (estadoPartida.partidaFinalizada) {
         return;
     }
 
@@ -437,10 +297,7 @@ btnVoltarConfig.addEventListener('click', () => {
     }
 
     sorteio = null;
-    frota = [];
-    casasRespondidas.clear();
-    acertosPorNavio.clear();
-    partidaFinalizada = false;
+    controladorPartida.limpar();
 
     const popupSorteio = document.getElementById('popup-sorteio');
 
@@ -475,12 +332,7 @@ btnFimConfig.addEventListener('click', () => {
     telaPreparacao.hidden = false;
 
     sorteio = null;
-    frota = [];
-
-    casasRespondidas.clear();
-    acertosPorNavio.clear();
-
-    partidaFinalizada = false;
+    controladorPartida.limpar();
 
     inputQuantidade.focus();
 });
@@ -494,7 +346,7 @@ window.testarBatalhaNaval = function () {
     const casasNavios = new Set();
 
     // Registrar todas as posições ocupadas pelos navios
-    frota.forEach((navio) => {
+    estadoPartida.frota.forEach((navio) => {
         navio.casas.forEach((casa) => {
             casasNavios.add(`${casa.linha}-${casa.coluna}`);
         });
@@ -531,9 +383,9 @@ window.testarBatalhaNaval = function () {
     });
 
     // Registrar os acertos em todas as embarcações
-    frota.forEach((navio) => {
+    estadoPartida.frota.forEach((navio) => {
         navio.casas.forEach((casa) => {
-            processarTentativa({
+            controladorPartida.processarTentativa({
                 indiceLinha: casa.linha,
                 indiceColuna: casa.coluna,
                 latitudeCentro: 75 - casa.linha * 30,
