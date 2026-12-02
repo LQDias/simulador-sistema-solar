@@ -7,7 +7,8 @@ import { SorteioTurma } from './sorteio.js';
 import { posicionarEmbarcacoes } from './embarcacoes.js';
 import { obterRegiaoDaCelula } from './regioes.js';
 import { formatarLatitude, formatarLongitude, localizarCelula } from './coordenadas.js';
-import { construirTabuleiro, revelarFrota } from './tabuleiro.js';
+import { construirTabuleiro } from './tabuleiro.js';
+import { finalizarPartida } from './resultados.js';
 
 // Tela de fim de jogo
 const telaFim = document.getElementById('tela-fim');
@@ -609,7 +610,18 @@ function processarTentativa(resultado) {
     if (frotaFoiDestruida()) {
         partidaFinalizada = true;
 
-        finalizarPartida();
+        finalizarPartida({
+            frota,
+            casasRespondidas,
+            resultadoNavios,
+            resultadoTentativas,
+            resultadoAcertos,
+            resultadoErros,
+            tabuleiroFinal,
+            tabuleiroGeografico,
+            telaPartida,
+            telaFim
+        });
 
         mensagemResultado =
             'Toda a frota foi encontrada! Parabéns, missão concluída!';
@@ -714,31 +726,6 @@ btnVoltarConfig.addEventListener('click', () => {
 
     inputQuantidade.focus();
 });
-
-
-// Encerrar e apresentar os resultados da partida
-function finalizarPartida() {
-    const totalNavios = frota.length;
-    const totalAcertos = frota.reduce(
-        (total, navio) => total + navio.tamanho,
-        0
-    );
-
-    const totalTentativas = casasRespondidas.size;
-    const totalErros = totalTentativas - totalAcertos;
-
-    resultadoNavios.textContent =
-        `${totalNavios}/${totalNavios}`;
-
-    resultadoTentativas.textContent = totalTentativas;
-    resultadoAcertos.textContent = totalAcertos;
-    resultadoErros.textContent = totalErros;
-
-    revelarFrota(tabuleiroFinal, tabuleiroGeografico, frota);
-
-    telaPartida.hidden = true;
-    telaFim.hidden = false;
-}
 
 
 // Jogar novamente com a mesma quantidade de alunos
