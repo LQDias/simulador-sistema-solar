@@ -1,6 +1,7 @@
 // Regras e estado da partida da Batalha Naval Geográfica.
 import { atualizarDica } from './dicas-interface.js';
 import { finalizarPartida } from './resultados.js';
+import { obterIndiceCelula } from './configuracao.js';
 
 export function criarControladorPartida({
     estado,
@@ -78,7 +79,7 @@ export function criarControladorPartida({
             tabuleiroGeografico.querySelectorAll('.celula-tabuleiro');
 
         const indiceCelula =
-            resultado.indiceLinha * 12 + resultado.indiceColuna;
+            obterIndiceCelula(resultado.indiceLinha, resultado.indiceColuna);
 
         const celula = celulas[indiceCelula];
 
