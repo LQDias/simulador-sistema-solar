@@ -62,14 +62,6 @@ html, body {
   overflow-y: auto;
 }
 
-/* #info-estacoes {
-  background-color: #1a1a1a;
-  padding: 15px;
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.6;
-} */
-
 #info-estacoes span {
   color: #00aaff;
   font-weight: bold;
@@ -124,6 +116,7 @@ button:hover {
     padding: 0 20px;
     background-color: #0b0b0b;
     border-bottom: 1px solid #222;
+    flex-shrink: 0;
 }
 
 .nav-tab {
