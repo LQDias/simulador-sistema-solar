@@ -19,8 +19,6 @@ const simulador2D = new Simulador2D('canvas-2d-container');
 
 let diaAtual = parseInt(sliderDia.value); 
 let estaAnimando = false;
-const rotationSpeed = 0.02;
-
 let ultimoDiaDesenhado = null;
 
 function atualizarSimulacao(dia) {
@@ -125,7 +123,6 @@ btnShortcuts.forEach(button => {
 });
 
 let ultimoTimestamp = null;
-ultimoDiaDesenhado = null;
 const velocidadeRotacao = 1.2; // radianos por segundo
 const velocidadeDias = 6;       // dias simulados por segundo
 
