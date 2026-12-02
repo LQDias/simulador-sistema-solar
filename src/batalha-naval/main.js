@@ -12,7 +12,6 @@ import { configurarInterfaceSorteio } from './sorteio-interface.js';
 import { configurarFormularioCoordenadas } from './coordenadas-interface.js';
 import { configurarPreparacao } from './preparacao.js';
 import { configurarNavegacao } from './navegacao.js';
-import { configurarTestePartida } from './testes.js';
 
 // Tela de fim de jogo
 const telaFim = document.getElementById('tela-fim');
@@ -208,13 +207,4 @@ configurarNavegacao({
     limparPartida: () => controladorPartida.limpar()
 });
 
-configurarTestePartida({
-    obterFrota: () => estadoPartida.frota,
-    iniciarFormulario: () => {
-        inputQuantidade.value = 30;
-        formPreparacao.requestSubmit();
-    },
-    processarTentativa: (resultado) =>
-        controladorPartida.processarTentativa(resultado)
-});
 
