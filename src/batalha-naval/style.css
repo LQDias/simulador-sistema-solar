@@ -12,7 +12,7 @@
 
 .batalha-card {
     width: 100%;
-    max-width: 1250px;
+    max-width: 1760px;
     height: 100%;
     min-height: 0;
     box-sizing: border-box;
@@ -1206,22 +1206,9 @@ button:disabled {
     }
 }
 
-.batalha-card {
-    max-width: 1760px;
-}
-/* Forçar a organização da tela de resultados */
+/* Posicionamento dos três painéis da tela de resultados */
 #tela-fim .resultado-layout {
-    display: grid;
-
-    grid-template-columns:
-        minmax(250px, 0.85fr)
-        minmax(0, 3fr)
-        minmax(230px, 0.8fr);
-
     grid-template-areas: "resumo mapa acoes";
-
-    gap: 18px;
-    align-items: stretch;
 }
 
 /* Estatísticas na lateral esquerda */
@@ -1236,10 +1223,7 @@ button:disabled {
 
 #tela-fim .resultado-estatisticas {
     position: static;
-    display: grid;
-    grid-template-columns: 1fr;
     width: 100%;
-    margin: 0;
 }
 
 /* Mapa central */
