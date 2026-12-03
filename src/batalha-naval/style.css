@@ -6,7 +6,7 @@
     display: flex;
     justify-content: center;
     align-items: stretch;
-    padding: 12px clamp(16px, 2vw, 36px);
+    padding: 12px 20px;
     overflow: hidden;
 }
 
@@ -140,10 +140,7 @@ button:disabled {
 #tela-partida {
     display: flex;
     flex-direction: column;
-    width: 100%;
-    max-width: 1760px;
     min-height: 0;
-    margin-inline: auto;
     overflow: hidden;
 }
 
@@ -399,6 +396,10 @@ button:disabled {
 }
 
 /* Histórico */
+.historico-container {
+    margin-top: 0;
+}
+
 .historico-header {
     display: flex;
     justify-content: space-between;
@@ -460,24 +461,19 @@ button:disabled {
     padding: 12px 0;
 }
 
-/* Estilo compartilhado dos diálogos */
-.popup-sorteio,
-.popup-coordenadas {
+/* Diálogo de sorteio */
+.popup-sorteio {
+    width: min(850px, calc(100vw - 40px));
     max-width: none;
+    max-height: min(650px, calc(100vh - 40px));
     box-sizing: border-box;
     margin: auto;
+    padding: 28px;
     color: #eee;
     background: #111;
     border: 1px solid #303d47;
     border-radius: 12px;
     box-shadow: 0 20px 70px rgba(0, 0, 0, 0.65);
-}
-
-/* Diálogo de sorteio */
-.popup-sorteio {
-    width: min(850px, calc(100vw - 40px));
-    max-height: min(650px, calc(100vh - 40px));
-    padding: 28px;
 }
 
 .popup-sorteio::backdrop,
@@ -585,7 +581,15 @@ button:disabled {
 /* Diálogo de coordenadas */
 .popup-coordenadas {
     width: min(440px, calc(100vw - 32px));
+    max-width: none;
+    box-sizing: border-box;
+    margin: auto;
     padding: 26px;
+    color: #eee;
+    background: #111;
+    border: 1px solid #303d47;
+    border-radius: 12px;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.65);
 }
 
 .popup-coordenadas-header h2 {
@@ -679,6 +683,12 @@ button:disabled {
         flex: none;
     }
 
+    .tabuleiro-geografico {
+        height: auto;
+        aspect-ratio: 2 / 1;
+        grid-template-rows: 24px repeat(6, minmax(0, 1fr)) 24px;
+    }
+
     .celula-tabuleiro {
         min-height: 48px;
     }
@@ -710,6 +720,10 @@ button:disabled {
         padding: 20px;
     }
 
+    .gerenciamento-resumo .estatisticas-turma {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .sorteio-acoes {
         flex-direction: column;
     }
@@ -738,6 +752,12 @@ button:disabled {
 }
 
 /* Tela de fim de jogo */
+.tela-fim {
+    max-width: 1050px;
+    margin: 0 auto;
+    overflow-y: auto;
+}
+
 .tela-fim h1 {
     color: #4ade80;
 }
@@ -764,6 +784,20 @@ button:disabled {
     font-size: 13px;
 }
 
+.resultado-estatisticas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.resultado-planisferio {
+    padding: 16px;
+    background: #171717;
+    border: 1px solid #303030;
+    border-radius: 10px;
+}
+
 .resultado-planisferio h2 {
     font-size: 18px;
     margin-bottom: 5px;
@@ -773,6 +807,11 @@ button:disabled {
     color: #999;
     font-size: 12px;
     margin-bottom: 14px;
+}
+
+#tabuleiro-final {
+    height: 320px;
+    min-height: 250px;
 }
 
 .celula-tabuleiro.navio-revelado {
@@ -802,6 +841,16 @@ button:disabled {
     background: #176b42;
     border: 1px solid #4ade80;
     border-radius: 3px;
+}
+
+@media (max-width: 700px) {
+    .resultado-estatisticas {
+        grid-template-columns: 1fr;
+    }
+
+    #tabuleiro-final {
+        height: 260px;
+    }
 }
 
 /* Painel de dicas geográficas */
@@ -856,12 +905,8 @@ button:disabled {
 /* Organização em três colunas da partida */
 .partida-layout {
     display: grid;
-    grid-template-columns:
-        minmax(250px, 0.85fr)
-        minmax(0, 3fr)
-        minmax(230px, 0.8fr);
-    gap: 18px;
-    width: 100%;
+    grid-template-columns: minmax(180px, 0.85fr) minmax(0, 2.5fr) minmax(170px, 0.8fr);
+    gap: 14px;
     flex: 1;
     min-height: 0;
     align-items: stretch;
@@ -874,6 +919,10 @@ button:disabled {
     gap: 12px;
 }
 
+.painel-lateral-dicas {
+    justify-content: flex-start;
+}
+
 .painel-lateral-dicas .painel-dica {
     margin: 0;
     height: fit-content;
@@ -881,6 +930,9 @@ button:disabled {
 
 .painel-lateral-controles {
     padding: 12px;
+    background-color: #171717;
+    border: 1px solid #303030;
+    border-radius: 10px;
 }
 
 .controles-grupo {
@@ -918,18 +970,9 @@ button:disabled {
     padding: 10px;
 }
 
-.painel-lateral-controles,
-.resultado-planisferio,
-.resultado-acoes {
-    background: #171717;
-    border: 1px solid #303030;
-    border-radius: 10px;
-}
-
 /* O mapa ocupa o espaço central */
 .partida-layout .tabuleiro-container {
     min-width: 0;
-    width: 100%;
     min-height: 0;
     margin: 0;
     display: flex;
@@ -942,10 +985,13 @@ button:disabled {
     flex: 1;
     display: flex;
     align-items: center;
+    min-height: 0;
 }
 
 .partida-layout .tabuleiro-geografico {
-    min-width: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
 }
 
 /* Telas menores: organização vertical */
@@ -984,6 +1030,41 @@ button:disabled {
         min-width: 650px;
     }
 }
+/* Aproveitar a largura disponível na tela */
+#tela-partida {
+    width: 100%;
+    max-width: 1760px;
+    margin-inline: auto;
+}
+
+/* Ampliar o espaço das laterais e preservar o mapa */
+.partida-layout {
+    grid-template-columns:
+        minmax(250px, 0.85fr)
+        minmax(0, 3fr)
+        minmax(230px, 0.8fr);
+
+    gap: 18px;
+    width: 100%;
+}
+
+/* Melhor distribuição do espaço vertical */
+.partida-layout .tabuleiro-container {
+    min-width: 0;
+    width: 100%;
+}
+
+.partida-layout .tabuleiro-geografico {
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 2 / 1;
+}
+
+/* O painel da partida usa praticamente toda a janela */
+.batalha-content {
+    padding-inline: clamp(16px, 2vw, 36px);
+}
+
 /* Tela final ampliada */
 .tela-fim {
     width: 100%;
@@ -1045,12 +1126,16 @@ button:disabled {
     min-width: 0;
     min-height: 0;
     padding: 16px;
+    background: #171717;
+    border: 1px solid #303030;
+    border-radius: 10px;
 }
 
 .resultado-planisferio .tabuleiro-scroll {
     flex: 1;
     display: flex;
     align-items: center;
+    min-height: 0;
 }
 
 #tabuleiro-final {
@@ -1071,6 +1156,9 @@ button:disabled {
     gap: 12px;
     min-width: 0;
     padding: 14px;
+    background: #171717;
+    border: 1px solid #303030;
+    border-radius: 10px;
 }
 
 .resultado-acoes h2 {
@@ -1126,11 +1214,15 @@ button:disabled {
 /* Estatísticas na lateral esquerda */
 #tela-fim .resultado-resumo {
     grid-area: resumo;
+    display: flex;
+    flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
+    position: static;
 }
 
 #tela-fim .resultado-estatisticas {
+    position: static;
     width: 100%;
 }
 
@@ -1158,16 +1250,5 @@ button:disabled {
 
     #tela-fim .resultado-estatisticas {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-/* Ajustes de tela pequena da tela de resultados */
-@media (max-width: 700px) {
-    #tela-fim .resultado-estatisticas {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    #tabuleiro-final {
-        height: 260px;
     }
 }
