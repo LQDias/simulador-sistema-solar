@@ -1252,3 +1252,44 @@ button:disabled {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+/*
+ * Ajustes responsivos finais.
+ * Estas regras ficam após os ajustes de largura para que os valores de desktop
+ * não sobrescrevam o layout vertical em telas menores.
+ */
+@media (max-width: 850px) {
+    .partida-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "dicas"
+            "mapa"
+            "controles";
+    }
+
+    .painel-lateral-dicas {
+        grid-area: dicas;
+    }
+
+    .partida-layout .tabuleiro-container {
+        grid-area: mapa;
+    }
+
+    .painel-lateral-controles {
+        grid-area: controles;
+    }
+
+    .partida-layout .tabuleiro-geografico {
+        min-width: 650px;
+    }
+}
+
+@media (max-width: 700px) {
+    #tela-fim .resultado-estatisticas {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #tabuleiro-final {
+        height: 260px;
+    }
+}
