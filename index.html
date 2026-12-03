@@ -8,31 +8,33 @@
   </head>
   <body>
     <nav class="top-nav">
-        <a href="./index.html" class="nav-tab active" aria-current="page">
-            Estações da Terra
-        </a>
-
-        <a href="./batalha-naval.html" class="nav-tab">
-            Batalha Naval
-        </a>
+      <a href="./index.html" class="nav-tab active" aria-current="page">
+        Estações da Terra
+      </a>
+      <a href="./batalha-naval.html" class="nav-tab">
+        Batalha Naval
+      </a>
     </nav>
+
     <div id="app-container">
       <div id="canvas-3d-container">
-          <p class="escala-aviso">
-              Representação ilustrativa — tamanhos e distâncias fora de escala.
-          </p>
+        <p class="escala-aviso">
+          Representação ilustrativa — tamanhos e distâncias fora de escala.
+        </p>
       </div>
-      
+
       <div id="panel-2d">
         <h3>Visão Lateral (Hemisférios)</h3>
-        <div id="canvas-2d-container">
-        </div>
+        <div id="canvas-2d-container"></div>
         <div id="info-estacoes">
           <p><strong>Data:</strong> <span id="txt-data">21 de Março</span></p>
           <p><strong>Hemisfério Norte:</strong> <span id="txt-norte">Equinócio</span></p>
           <p><strong>Hemisfério Sul:</strong> <span id="txt-sul">Equinócio</span></p>
-          <hr style="border: 0; border-top: 1px solid #333; margin: 10px 0;">
-          <p style="color: #aaa; font-size: 13px; line-height: 1.4;"><strong style="color: #fff;">Sobre hoje:</strong> <span id="txt-explicao" style="color: #aaa; font-weight: normal;">...</span></p>
+          <hr class="separador-info" />
+          <p class="info-sobre-hoje">
+            <strong>Sobre hoje:</strong>
+            <span id="txt-explicacao">...</span>
+          </p>
         </div>
       </div>
     </div>
@@ -42,23 +44,12 @@
         <button id="btn-play">Reproduzir</button>
         <input type="range" id="slider-dia" min="0" max="364" value="78" />
       </div>
-      
+
       <div class="shortcuts-group">
-          <button class="btn-shortcut" data-day="78">
-              Equinócio de Março
-          </button>
-
-          <button class="btn-shortcut" data-day="171">
-              Solstício de Junho
-          </button>
-
-          <button class="btn-shortcut" data-day="265">
-              Equinócio de Setembro
-          </button>
-
-          <button class="btn-shortcut" data-day="355">
-              Solstício de Dezembro
-          </button>
+        <button class="btn-shortcut" data-day="78">Equinócio de Março</button>
+        <button class="btn-shortcut" data-day="171">Solstício de Junho</button>
+        <button class="btn-shortcut" data-day="265">Equinócio de Setembro</button>
+        <button class="btn-shortcut" data-day="355">Solstício de Dezembro</button>
       </div>
     </div>
 
