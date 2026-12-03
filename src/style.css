@@ -70,6 +70,27 @@ body {
     font-weight: bold;
 }
 
+.separador-info {
+    border: 0;
+    border-top: 1px solid #333;
+    margin: 10px 0;
+}
+
+.info-sobre-hoje {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.info-sobre-hoje strong {
+    color: #fff;
+}
+
+.info-sobre-hoje span {
+    color: #aaa;
+    font-weight: normal;
+}
+
 /* Barra de controles */
 #controls-bar {
     width: 100vw;
