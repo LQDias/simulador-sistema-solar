@@ -91,6 +91,11 @@ body {
     font-weight: normal;
 }
 
+#info-estacoes .info-sobre-hoje span {
+    color: #aaa;
+    font-weight: normal;
+}
+
 /* Barra de controles */
 #controls-bar {
     width: 100vw;
