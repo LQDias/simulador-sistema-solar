@@ -1252,3 +1252,323 @@ button:disabled {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
+
+/* Ajustes finais para telas touch e celulares.
+   Mantém o mapa rolável dentro do próprio painel, sem alargar a página. */
+@media (max-width: 850px) {
+    html,
+    body {
+        width: 100%;
+        height: auto;
+        min-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .top-nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        padding-inline: 8px;
+    }
+
+    .batalha-content {
+        width: 100%;
+        height: auto;
+        min-height: calc(100dvh - 56px);
+        padding: 12px;
+        overflow: visible;
+        align-items: flex-start;
+    }
+
+    .batalha-card {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 16px;
+        border-radius: 10px;
+    }
+
+    #tela-partida {
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+    }
+
+    .partida-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "dicas"
+            "mapa"
+            "controles";
+        gap: 12px;
+        flex: none;
+        min-height: 0;
+    }
+
+    .painel-lateral-dicas {
+        grid-area: dicas;
+    }
+
+    .partida-layout .tabuleiro-container {
+        grid-area: mapa;
+        width: 100%;
+        min-height: 0;
+        padding: 10px;
+    }
+
+    .partida-layout .tabuleiro-scroll {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+
+    .partida-layout .tabuleiro-geografico {
+        width: 650px;
+        min-width: 650px;
+        height: 325px;
+        min-height: 0;
+        aspect-ratio: 2 / 1;
+    }
+
+    .celula-tabuleiro {
+        min-height: 0;
+        touch-action: manipulation;
+    }
+
+    .painel-lateral-controles {
+        grid-area: controles;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .painel-lateral-controles .controles-secundarios {
+        margin-top: 0;
+    }
+
+    .controles-secundarios {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .controles-secundarios .btn-link {
+        width: 100%;
+    }
+
+    .coordenada-selecionada {
+        overflow-wrap: anywhere;
+    }
+
+    .tela-fim {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    #tela-fim .resultado-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "resumo"
+            "mapa"
+            "acoes";
+        gap: 12px;
+    }
+
+    #tela-fim .resultado-resumo,
+    #tela-fim .resultado-planisferio,
+    #tela-fim .resultado-acoes {
+        min-width: 0;
+    }
+
+    #tela-fim .resultado-estatisticas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #tela-fim .resultado-planisferio {
+        min-height: 0;
+    }
+
+    #tela-fim .resultado-planisferio .tabuleiro-scroll {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+
+    #tabuleiro-final {
+        width: 650px;
+        min-width: 650px;
+        height: 325px;
+        min-height: 0;
+        aspect-ratio: 2 / 1;
+    }
+
+    .resultado-acoes #btn-fim-config {
+        margin-top: 0;
+    }
+
+    .popup-sorteio,
+    .popup-coordenadas {
+        max-width: calc(100vw - 24px);
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .popup-sorteio {
+        width: calc(100vw - 24px);
+        padding: 18px;
+    }
+
+    .popup-coordenadas {
+        width: calc(100vw - 24px);
+        padding: 18px;
+    }
+
+    .gerenciamento-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .gerenciamento-resumo {
+        gap: 18px;
+    }
+
+    button,
+    input,
+    select {
+        touch-action: manipulation;
+    }
+
+    button {
+        min-height: 42px;
+    }
+}
+
+@media (max-width: 480px) {
+    .batalha-content {
+        padding: 8px;
+    }
+
+    .batalha-card {
+        padding: 13px;
+    }
+
+    .batalha-card h1 {
+        font-size: 22px;
+        line-height: 1.2;
+    }
+
+    .batalha-description {
+        font-size: 13px;
+    }
+
+    .tabuleiro-header {
+        align-items: flex-start;
+    }
+
+    .tabuleiro-header h2 {
+        font-size: 16px;
+    }
+
+    .tabuleiro-header p {
+        max-width: 220px;
+        line-height: 1.4;
+    }
+
+    .tabuleiro-legenda {
+        padding: 5px 8px;
+    }
+
+    .painel-dica {
+        padding: 12px;
+    }
+
+    .dica-cabecalho {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 5px 10px;
+    }
+
+    .estatistica {
+        padding: 12px 8px;
+    }
+
+    .estatistica strong {
+        font-size: 22px;
+    }
+
+    .estatistica span {
+        font-size: 10px;
+        line-height: 1.3;
+    }
+
+    #tela-fim .resultado-estatisticas {
+        gap: 7px;
+    }
+
+    .popup-sorteio-header,
+    .popup-coordenadas-header {
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .popup-sorteio-header h2,
+    .popup-coordenadas-header h2 {
+        font-size: 19px;
+    }
+
+    .gerenciamento-resumo .estatisticas-turma {
+        gap: 6px;
+    }
+
+    .gerenciamento-resumo .estatistica {
+        padding: 10px 6px;
+    }
+
+    .campo-coordenada-controles {
+        grid-template-columns: minmax(0, 1fr) 100px;
+    }
+}
+
+@media (max-width: 360px) {
+    .top-nav {
+        gap: 0;
+        padding-inline: 4px;
+    }
+
+    .nav-tab {
+        padding-inline: 5px;
+        font-size: 11px;
+    }
+
+    .campo-coordenada-controles {
+        grid-template-columns: minmax(0, 1fr) 88px;
+        gap: 6px;
+    }
+
+    .campo-coordenada input,
+    .campo-coordenada select {
+        padding: 10px 8px;
+        font-size: 14px;
+    }
+
+    .coordenadas-acoes {
+        flex-direction: column-reverse;
+    }
+
+    .coordenadas-acoes button {
+        width: 100%;
+    }
+}
