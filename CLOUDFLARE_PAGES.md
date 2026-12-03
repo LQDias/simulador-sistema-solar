@@ -1,25 +1,26 @@
 # Publicação no Cloudflare Pages
 
-## Configuração do projeto
+## Configuração atual do projeto de testes
 
-Ao importar este repositório no Cloudflare Pages, utilize:
+Este projeto Cloudflare Pages foi criado para validar a branch de preparação antes de alterar a publicação principal.
 
 - **Framework preset:** Vite
-- **Production branch:** `main`
+- **Production branch atual:** `deploy/cloudflare-pages`
 - **Root directory:** `/` (raiz do repositório)
 - **Build command:** `npm run build`
 - **Build output directory:** `dist`
 
-O projeto utiliza `package-lock.json`; mantenha-o no repositório para que a instalação das dependências seja reproduzível. A versão do Node.js está definida em `.nvmrc`.
+O projeto utiliza `package-lock.json`; mantenha-o no repositório para que a instalação das dependências seja reproduzível. A versão do Node.js usada para compilar o projeto está definida em `.nvmrc` (Node.js 22.23.4).
 
 ## Fluxo de publicação seguro
 
-1. Conecte `LQDias/simulador-sistema-solar` ao Cloudflare Pages.
-2. Defina `main` como **Production branch**.
-3. Faça os ajustes e testes na branch `deploy/cloudflare-pages`.
-4. Use o deployment de Preview gerado para essa branch para validar as duas páginas e seus recursos estáticos.
-5. Somente depois da aprovação, abra um Pull Request de `deploy/cloudflare-pages` para `main`.
-6. A publicação de produção ocorrerá quando as alterações forem integradas à branch `main`.
+1. Mantenha `deploy/cloudflare-pages` como **Production branch** deste projeto Pages temporário de validação.
+2. Faça os ajustes e testes nessa branch; os pushes nela atualizam o deploy de validação.
+3. Mantenha `main` como versão principal do código no GitHub, sem alterações durante esta etapa.
+4. Após a aprovação, abra um Pull Request de `deploy/cloudflare-pages` para `main`.
+5. Depois do merge e quando decidir publicar a versão principal, altere a **Production branch** do Cloudflare Pages para `main`.
+
+Assim, a branch de preparação pode ser validada sem integrar alterações prematuramente à branch principal.
 
 ## Páginas esperadas após o build
 
@@ -27,3 +28,9 @@ O projeto utiliza `package-lock.json`; mantenha-o no repositório para que a ins
 - `/batalha-naval.html` — Batalha Naval Geográfica
 
 As texturas do simulador ficam em `public/textures` e devem estar presentes em `dist/textures` após a compilação.
+
+## Validação automatizada
+
+O workflow em `.github/workflows/build.yml` executa `npm ci` e `npm run build` em pushes para `main` e `deploy/cloudflare-pages`, além de Pull Requests destinados a `main`.
+
+O workflow usa `actions/checkout@v7` e `actions/setup-node@v7`, que executam com runtime Node.js 24. Isso é separado da versão do Node.js usada pelo projeto: `setup-node` lê `.nvmrc` e configura Node.js 22.23.4 para instalar dependências e compilar o Vite.
