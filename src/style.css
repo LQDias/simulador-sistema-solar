@@ -194,8 +194,8 @@ button:hover {
 
     #canvas-3d-container {
         width: 100%;
-        min-height: 190px;
-        flex: 1 1 55%;
+        min-height: 140px;
+        flex: 1 1 auto;
     }
 
     .escala-aviso {
@@ -210,7 +210,7 @@ button:hover {
         width: 100%;
         height: auto;
         min-height: 0;
-        flex: 0 1 auto;
+        flex: 0 0 auto;
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         grid-template-rows: auto auto;
@@ -229,8 +229,8 @@ button:hover {
 
     #canvas-2d-container {
         width: 100%;
-        height: 82px;
-        min-height: 76px;
+        height: 190px;
+        min-height: 180px;
     }
 
     #canvas-2d-container canvas {
@@ -330,7 +330,8 @@ button:hover {
     }
 
     #canvas-2d-container {
-        height: 88px;
+        height: 190px;
+        min-height: 180px;
     }
 
     #info-estacoes {
