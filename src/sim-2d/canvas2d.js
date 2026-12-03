@@ -45,6 +45,7 @@ export class Simulador2D {
         this.container.appendChild(this.canvas);
 
         this.texturaProjetada = null;
+        this.ultimoDiaDesenhado = null;
 
         this.carregarTextura();
 
@@ -134,6 +135,12 @@ export class Simulador2D {
 
             ctxProjetado.putImageData(dadosProjetados, 0, 0);
             this.texturaProjetada = canvasProjetado;
+
+            // A textura pode terminar de carregar depois do primeiro desenho.
+            // Redesenha a Terra com o dia atualmente selecionado.
+            if (this.ultimoDiaDesenhado !== null) {
+                this.desenhar(this.ultimoDiaDesenhado);
+            }
         };
 
         imagem.onerror = () => {
@@ -152,6 +159,8 @@ export class Simulador2D {
     }
 
     desenhar(dia) {
+        this.ultimoDiaDesenhado = dia;
+
         const ctx = this.ctx;
         const cx = this.width / 2;
         const cy = this.height / 2;
