@@ -200,13 +200,19 @@ export class Simulador2D {
         ctx.clip();
 
         if (this.texturaProjetada) {
+            // A superfície terrestre deve acompanhar a inclinação do eixo.
+            // A iluminação permanece fora desta transformação, pois depende do Sol.
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(inclinacaoVisualEixo);
             ctx.drawImage(
                 this.texturaProjetada,
-                cx - raioTerra,
-                cy - raioTerra,
+                -raioTerra,
+                -raioTerra,
                 raioTerra * 2,
                 raioTerra * 2
             );
+            ctx.restore();
         } else {
             ctx.fillStyle = '#12518f';
             ctx.fillRect(
