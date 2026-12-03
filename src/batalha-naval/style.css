@@ -679,12 +679,6 @@ button:disabled {
         flex: none;
     }
 
-    .tabuleiro-geografico {
-        height: auto;
-        aspect-ratio: 2 / 1;
-        grid-template-rows: 24px repeat(6, minmax(0, 1fr)) 24px;
-    }
-
     .celula-tabuleiro {
         min-height: 48px;
     }
@@ -714,10 +708,6 @@ button:disabled {
 
     .popup-coordenadas {
         padding: 20px;
-    }
-
-    .gerenciamento-resumo .estatisticas-turma {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .sorteio-acoes {
@@ -952,14 +942,10 @@ button:disabled {
     flex: 1;
     display: flex;
     align-items: center;
-    min-height: 0;
 }
 
 .partida-layout .tabuleiro-geografico {
-    width: 100%;
     min-width: 0;
-    height: auto;
-    aspect-ratio: 2 / 1;
 }
 
 /* Telas menores: organização vertical */
@@ -1065,7 +1051,6 @@ button:disabled {
     flex: 1;
     display: flex;
     align-items: center;
-    min-height: 0;
 }
 
 #tabuleiro-final {
@@ -1141,8 +1126,6 @@ button:disabled {
 /* Estatísticas na lateral esquerda */
 #tela-fim .resultado-resumo {
     grid-area: resumo;
-    display: flex;
-    flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
 }
