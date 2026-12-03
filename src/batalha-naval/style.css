@@ -1,35 +1,3 @@
-/* Navegação */
-.top-nav {
-    height: 56px;
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
-    padding: 0 20px;
-    background-color: #0b0b0b;
-    border-bottom: 1px solid #222;
-    flex-shrink: 0;
-}
-
-.nav-tab {
-    display: flex;
-    align-items: center;
-    padding: 0 16px;
-    color: #aaa;
-    text-decoration: none;
-    border-bottom: 3px solid transparent;
-    font-size: 14px;
-}
-
-.nav-tab:hover {
-    color: white;
-    background-color: #161616;
-}
-
-.nav-tab.active {
-    color: white;
-    border-bottom-color: #00aaff;
-}
-
 /* Configuração geral */
 .batalha-content {
     height: calc(100vh - 56px);
@@ -44,7 +12,7 @@
 
 .batalha-card {
     width: 100%;
-    max-width: 1250px;
+    max-width: 1760px;
     height: 100%;
     min-height: 0;
     box-sizing: border-box;
@@ -188,12 +156,6 @@ button:disabled {
     flex-shrink: 0;
 }
 
-.partida-controles {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
 .ciclo-indicador {
     background: #1c3342;
     color: #75cfff;
@@ -331,13 +293,6 @@ button:disabled {
     border-color: #f87171;
     cursor: not-allowed;
     box-shadow: inset 0 0 0 1px #f87171;
-}
-
-.celula-tabuleiro.respondida-aproximada {
-    background-color: #80601b;
-    border-color: #facc15;
-    cursor: not-allowed;
-    box-shadow: inset 0 0 0 1px #facc15;
 }
 
 .celula-tabuleiro:disabled {
@@ -752,11 +707,6 @@ button:disabled {
         align-items: flex-start;
     }
 
-    .partida-controles {
-        flex-direction: column;
-        align-items: flex-end;
-    }
-
     .gerenciamento-layout {
         grid-template-columns: 1fr;
     }
@@ -893,23 +843,9 @@ button:disabled {
     border-radius: 3px;
 }
 
-.acoes-fim {
-    display: flex;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.acoes-fim button {
-    flex: 1;
-}
-
 @media (max-width: 700px) {
     .resultado-estatisticas {
         grid-template-columns: 1fr;
-    }
-
-    .acoes-fim {
-        flex-direction: column;
     }
 
     #tabuleiro-final {
@@ -952,12 +888,6 @@ button:disabled {
     color: #fff;
     font-size: 18px;
     margin-bottom: 6px;
-}
-
-.dica-descricao {
-    color: #c3d1da;
-    font-size: 13px;
-    line-height: 1.5;
 }
 
 .dica-orientacao {
@@ -1276,22 +1206,9 @@ button:disabled {
     }
 }
 
-.batalha-card {
-    max-width: 1760px;
-}
-/* Forçar a organização da tela de resultados */
+/* Posicionamento dos três painéis da tela de resultados */
 #tela-fim .resultado-layout {
-    display: grid !important;
-
-    grid-template-columns:
-        minmax(250px, 0.85fr)
-        minmax(0, 3fr)
-        minmax(230px, 0.8fr);
-
     grid-template-areas: "resumo mapa acoes";
-
-    gap: 18px;
-    align-items: stretch;
 }
 
 /* Estatísticas na lateral esquerda */
@@ -1306,10 +1223,7 @@ button:disabled {
 
 #tela-fim .resultado-estatisticas {
     position: static;
-    display: grid;
-    grid-template-columns: 1fr;
     width: 100%;
-    margin: 0;
 }
 
 /* Mapa central */
