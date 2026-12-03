@@ -751,12 +751,6 @@ button:disabled {
 }
 
 /* Tela de fim de jogo */
-.tela-fim {
-    max-width: 1050px;
-    margin: 0 auto;
-    overflow-y: auto;
-}
-
 .tela-fim h1 {
     color: #4ade80;
 }
@@ -783,20 +777,6 @@ button:disabled {
     font-size: 13px;
 }
 
-.resultado-estatisticas {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 22px;
-}
-
-.resultado-planisferio {
-    padding: 16px;
-    background: #171717;
-    border: 1px solid #303030;
-    border-radius: 10px;
-}
-
 .resultado-planisferio h2 {
     font-size: 18px;
     margin-bottom: 5px;
@@ -806,11 +786,6 @@ button:disabled {
     color: #999;
     font-size: 12px;
     margin-bottom: 14px;
-}
-
-#tabuleiro-final {
-    height: 320px;
-    min-height: 250px;
 }
 
 .celula-tabuleiro.navio-revelado {
@@ -840,16 +815,6 @@ button:disabled {
     background: #176b42;
     border: 1px solid #4ade80;
     border-radius: 3px;
-}
-
-@media (max-width: 700px) {
-    .resultado-estatisticas {
-        grid-template-columns: 1fr;
-    }
-
-    #tabuleiro-final {
-        height: 260px;
-    }
 }
 
 /* Painel de dicas geográficas */
