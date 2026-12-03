@@ -6,7 +6,7 @@
     display: flex;
     justify-content: center;
     align-items: stretch;
-    padding: 12px 20px;
+    padding: 12px clamp(16px, 2vw, 36px);
     overflow: hidden;
 }
 
@@ -140,7 +140,10 @@ button:disabled {
 #tela-partida {
     display: flex;
     flex-direction: column;
+    width: 100%;
+    max-width: 1760px;
     min-height: 0;
+    margin-inline: auto;
     overflow: hidden;
 }
 
@@ -396,10 +399,6 @@ button:disabled {
 }
 
 /* Histórico */
-.historico-container {
-    margin-top: 0;
-}
-
 .historico-header {
     display: flex;
     justify-content: space-between;
@@ -905,8 +904,12 @@ button:disabled {
 /* Organização em três colunas da partida */
 .partida-layout {
     display: grid;
-    grid-template-columns: minmax(180px, 0.85fr) minmax(0, 2.5fr) minmax(170px, 0.8fr);
-    gap: 14px;
+    grid-template-columns:
+        minmax(250px, 0.85fr)
+        minmax(0, 3fr)
+        minmax(230px, 0.8fr);
+    gap: 18px;
+    width: 100%;
     flex: 1;
     min-height: 0;
     align-items: stretch;
@@ -917,10 +920,6 @@ button:disabled {
     display: flex;
     flex-direction: column;
     gap: 12px;
-}
-
-.painel-lateral-dicas {
-    justify-content: flex-start;
 }
 
 .painel-lateral-dicas .painel-dica {
@@ -973,6 +972,7 @@ button:disabled {
 /* O mapa ocupa o espaço central */
 .partida-layout .tabuleiro-container {
     min-width: 0;
+    width: 100%;
     min-height: 0;
     margin: 0;
     display: flex;
@@ -990,6 +990,7 @@ button:disabled {
 
 .partida-layout .tabuleiro-geografico {
     width: 100%;
+    min-width: 0;
     height: auto;
     aspect-ratio: 2 / 1;
 }
@@ -1030,41 +1031,6 @@ button:disabled {
         min-width: 650px;
     }
 }
-/* Aproveitar a largura disponível na tela */
-#tela-partida {
-    width: 100%;
-    max-width: 1760px;
-    margin-inline: auto;
-}
-
-/* Ampliar o espaço das laterais e preservar o mapa */
-.partida-layout {
-    grid-template-columns:
-        minmax(250px, 0.85fr)
-        minmax(0, 3fr)
-        minmax(230px, 0.8fr);
-
-    gap: 18px;
-    width: 100%;
-}
-
-/* Melhor distribuição do espaço vertical */
-.partida-layout .tabuleiro-container {
-    min-width: 0;
-    width: 100%;
-}
-
-.partida-layout .tabuleiro-geografico {
-    width: 100%;
-    min-width: 0;
-    aspect-ratio: 2 / 1;
-}
-
-/* O painel da partida usa praticamente toda a janela */
-.batalha-content {
-    padding-inline: clamp(16px, 2vw, 36px);
-}
-
 /* Tela final ampliada */
 .tela-fim {
     width: 100%;
@@ -1218,11 +1184,9 @@ button:disabled {
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    position: static;
 }
 
 #tela-fim .resultado-estatisticas {
-    position: static;
     width: 100%;
 }
 
@@ -1253,37 +1217,7 @@ button:disabled {
     }
 }
 
-/*
- * Ajustes responsivos finais.
- * Estas regras ficam após os ajustes de largura para que os valores de desktop
- * não sobrescrevam o layout vertical em telas menores.
- */
-@media (max-width: 850px) {
-    .partida-layout {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas:
-            "dicas"
-            "mapa"
-            "controles";
-    }
-
-    .painel-lateral-dicas {
-        grid-area: dicas;
-    }
-
-    .partida-layout .tabuleiro-container {
-        grid-area: mapa;
-    }
-
-    .painel-lateral-controles {
-        grid-area: controles;
-    }
-
-    .partida-layout .tabuleiro-geografico {
-        min-width: 650px;
-    }
-}
-
+/* Ajustes de tela pequena da tela de resultados */
 @media (max-width: 700px) {
     #tela-fim .resultado-estatisticas {
         grid-template-columns: minmax(0, 1fr);
