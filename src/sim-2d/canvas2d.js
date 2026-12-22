@@ -156,6 +156,11 @@ export class Simulador2D {
 
         this.canvas.width = this.width;
         this.canvas.height = this.height;
+
+        // Redimensionar o canvas limpa o conteúdo; redesenha o último dia exibido.
+        if (this.ultimoDiaDesenhado !== null) {
+            this.desenhar(this.ultimoDiaDesenhado);
+        }
     }
 
     desenhar(dia) {
